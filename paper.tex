@@ -34,12 +34,12 @@
   xrightmargin=4pt,
   aboveskip=6pt,
   belowskip=6pt,
-  literate={∀}{{$\forall$}}1 {≤}{{$\le$}}1 {∧}{{$\wedge$}}1 {↔}{{$\leftrightarrow$}}1 {⁻¹}{{$^{-1}$}}2 {→}{{$\to$}}1
+  literate={∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {≤}{{$\le$}}1 {∧}{{$\wedge$}}1 {↔}{{$\leftrightarrow$}}1 {⁻¹}{{$^{-1}$}}2 {→}{{$\to$}}1
 }
 
-\title{\textbf{A Machine-Checked Proof of the Two-Sided Amos Bounds and Unconditional Consumers for Modified Bessel Function Ratios}}
+\title{\textbf{A Dual-Barrier Proof and Standalone Lean~4 Formalization of the Two-Sided Amos Bounds and Unconditional Consumers for Modified Bessel Function Ratios}}
 
-\author{Lluis Eriksson\thanks{Independent Researcher, \"Ostersund, Sweden. E-mail: \texttt{editor@airr.science}. Canonical AIRR.SCIENCE record: \url{https://airr.science/papers/ARR-2026-17K7KRR6NH9ZVAEJ/} (version v2). Public MIT code and formal verification repository: \url{https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2} (tag \texttt{v1.0.0}). AI assistance disclosure: directed and mathematically verified by the author, with AI assistance (Google Antigravity) in Lean~4.36.0 formalization, zero-float SymPy verification, figure generation, and manuscript preparation.}}
+\author{Lluis Eriksson\thanks{Independent Researcher, \"Ostersund, Sweden. E-mail: \texttt{editor@airr.science}. Canonical AIRR.SCIENCE record: \url{https://airr.science/papers/ARR-2026-17K7KRR6NH9ZVAEJ/} (version v2). Public MIT code and formal verification repository: \url{https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2} (tag \texttt{v1.0.1}). AI assistance disclosure: directed and mathematically verified by the author, with AI assistance (Google Antigravity) in Lean~4.36.0 formalization, zero-float SymPy verification, figure generation, and manuscript preparation.}}
 
 \date{December 6, 2026}
 
@@ -47,13 +47,13 @@
 \maketitle
 
 \begin{abstract}
-For every integer order $n \in \mathbb{N}$ and every real $x > 0$, let $I_n(x) = \sum_{k=0}^\infty \frac{(x/2)^{n+2k}}{k!(n+k)!}$ be the modified Bessel function of the first kind, let $\rho_n(x) := I_{n+1}(x)/I_n(x)$, and introduce the transformed barrier variable $\psi_n(x) := x(\rho_n(x)^{-1} - \rho_n(x))$. We present a completely self-contained proof and standalone zero-Mathlib Lean~4.36.0 formalization of the two-sided Amos sandwich
+For every integer order $n \in \mathbb{N}$ and every real $x > 0$, let $I_n(x) = \sum_{k=0}^\infty \frac{(x/2)^{n+2k}}{k!(n+k)!}$ be the modified Bessel function of the first kind, let $\rho_n(x) := I_{n+1}(x)/I_n(x)$, and introduce the transformed barrier variable $\psi_n(x) := x(\rho_n(x)^{-1} - \rho_n(x))$. We present a completely self-contained real-analytic proof paired with a standalone zero-Mathlib Lean~4.36.0 formalization of its complete algebraic, series-term, partial-sum, uniform-zone, dual-barrier, and consumer core (30 audited theorems) establishing the two-sided Amos sandwich
 \[
   L_n(x) := \frac{x}{n + 1 + \sqrt{(n+1)^2 + x^2}}
   \;<\; \rho_n(x) \;<\;
   \frac{x}{n + \tfrac{1}{2} + \sqrt{(n+\tfrac{1}{2})^2 + x^2}} =: B_n(x),
 \]
-together with the equivalent invariant-strip characterization $2n + 1 < \psi_n(x) < 2n + 2$ for all $n \in \mathbb{N}$ and $x > 0$. Starting directly from the power series with no external analytic hypotheses, we derive absolute convergence, positivity, the exact three-term recurrence at order $n+1 \ge 1$, termwise differentiation, and the Riccati equation $\rho_n' = 1 - \frac{2n+1}{x}\rho_n - \rho_n^2$. Our proof-engineering contribution is a \emph{dual $\psi$-barrier} argument that eliminates differentiation of both radicals $B_n$ and $L_n$: every touch of the lower barrier $\psi_n(c) = 2n+1$ forces $\rho_n'(c) = 0$ and $\psi_n'(c) = (2n+1)/c > 0$, while every touch of the upper barrier $\psi_n(c) = 2n+2$ forces $\rho_n'(c) = \rho_n(c)/c$ and $\psi_n'(c) = -2\rho_n(c) < 0$. Both barriers are initialized uniformly in $n$ on the single small-argument zone $0 < x \le 1/4$ via product-form geometric tail estimates. Combined with the exact identity $\psi_n(x) = 2(n+1) - x(\rho_n(x) - \rho_{n+1}(x))$, the strip $2n+1 < \psi_n(x) < 2n+2$ simultaneously yields four unconditional consumer theorems: (i)~the strict Tur\'an inequality $I_{n+1}(x)^2 > I_n(x)I_{n+2}(x)$, (ii)~the two-sided unit-step inequality $0 < \rho_n(x) - \rho_{n+1}(x) < 1/x$, (iii)~strict order-monotonicity of logarithmic derivatives $(\log I_n)'(x) < (\log I_{n+1})'(x)$, and (iv)~for all $m \ge 1$, the weighted Tur\'an monotonicity step $\varphi_m(x) < \varphi_{m+1}(x)$ with $\varphi_m := \bigl((m-1)/\rho_{m-1}^2 + (m+1)\rho_m^2\bigr)/m$. All 29 core structural, series-term, partial-sum, uniform-zone, barrier-closure, and consumer theorems are machine-checked in standalone zero-Mathlib Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, \texttt{0 custom axioms}), independently cross-checked by an AST-audited zero-float SymPy and 120-point exact rational-interval suite. Scope is explicitly restricted to integer orders $n \in \mathbb{N}$ over the power-series definition; the real-analytic limit passage and compactness infimum are proved in full in prose and abstracted as explicit hypotheses in the zero-Mathlib Lean kernel.
+together with the equivalent invariant-strip characterization $2n + 1 < \psi_n(x) < 2n + 2$ for all $n \in \mathbb{N}$ and $x > 0$, plus the explicit non-asymptotic large-argument decay bound $\psi_n(x) < 2n + 1 + (2n+2)/x$ for all $x \ge 2n + 2$. Starting directly from the power series with no external analytic hypotheses, we derive absolute convergence, positivity, the exact three-term recurrence at order $n+1 \ge 1$, termwise differentiation, and the Riccati equation $\rho_n' = 1 - \frac{2n+1}{x}\rho_n - \rho_n^2$. Our proof-engineering contribution is a \emph{dual $\psi$-barrier} argument that eliminates differentiation of both radicals $B_n$ and $L_n$: every touch of the lower barrier $\psi_n(c) = 2n+1$ forces $\rho_n'(c) = 0$ and $\psi_n'(c) = (2n+1)/c > 0$, while every touch of the upper barrier $\psi_n(c) = 2n+2$ forces $\rho_n'(c) = \rho_n(c)/c$ and $\psi_n'(c) = -2\rho_n(c) < 0$. Both barriers are initialized uniformly in $n$ on the single small-argument zone $0 < x \le 1/4$ via product-form geometric tail estimates, and a third elementary barrier at $g_n(x) = 2n+1+(2n+2)/x$ proves $\lim_{x\to\infty}\psi_n(x) = 2n+1$ without external asymptotic tables. Combined with the exact identity $\psi_n(x) = 2(n+1) - x(\rho_n(x) - \rho_{n+1}(x))$, the strip $2n+1 < \psi_n(x) < 2n+2$ simultaneously yields four unconditional consumer theorems: (i)~the strict Tur\'an inequality $I_{n+1}(x)^2 > I_n(x)I_{n+2}(x)$, (ii)~the two-sided unit-step inequality $0 < \rho_n(x) - \rho_{n+1}(x) < 1/x$, (iii)~strict order-monotonicity of logarithmic derivatives $(\log I_n)'(x) < (\log I_{n+1})'(x)$, and (iv)~for all $m \ge 1$, the weighted Tur\'an monotonicity step $\varphi_m(x) < \varphi_{m+1}(x)$ with $\varphi_m := \bigl((m-1)/\rho_{m-1}^2 + (m+1)\rho_m^2\bigr)/m$. All 30 core theorems compile in standalone zero-Mathlib Lean~4.36.0 (\texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, \texttt{0 custom axioms}), independently cross-checked by an AST-audited zero-float SymPy (9 identity suites) and 120-point exact rational-interval suite. Scope is explicitly restricted to integer orders $n \in \mathbb{N}$ over the power-series definition; real completeness, $\sqrt{\cdot}$, series limit passage, and compactness infima are proved in full in prose and enter the zero-Mathlib Lean kernel as explicit hypotheses.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Mathematical Physics, modified Bessel functions, Amos bound, Tur\'an inequality, Riccati differential equation, Lean~4, formal verification.
@@ -73,8 +73,8 @@ In our earlier companion study \cite{eriksson_three_sites}, the consequence calc
   \item \textbf{Dual $\psi$-barrier unification.} Introducing $\psi_n(x) := x(\rho_n(x)^{-1} - \rho_n(x))$, we show that the exact same barrier variable captures \emph{both} the upper Amos bound ($\psi_n > 2n+1 \iff \rho_n < B_n$) and the lower Amos bound ($\psi_n < 2n+2 \iff \rho_n > L_n$), without ever differentiating either square root $B_n$ or $L_n$. At any lower touch $\psi_n(c) = 2n+1$, the Riccati quadratic vanishes so $\rho_n'(c) = 0$ and $\psi_n'(c) = (2n+1)/c > 0$; at any upper touch $\psi_n(c) = 2n+2$, $\rho_n'(c) = \rho_n(c)/c$ and $\psi_n'(c) = -2\rho_n(c) < 0$.
   \item \textbf{Self-contained analytic foundations.} All series prerequisites (entire convergence, positivity, the exact three-term recurrence stated unambiguously at order $n+1 \ge 1$, both upward and downward termwise derivative identities, and explicit verification of $q_n, q_{n+1}, q_{n+2} < 1$ on $0 < x \le 1/4$) are proved directly from the power series in Section~\ref{sec:series}, removing all dependence on external companion statements.
   \item \textbf{Self-contained proofs of all four consumer theorems.} All four downstream consequences---the strict Tur\'an inequality $I_{n+1}^2 > I_n I_{n+2}$, the two-sided unit-step inequality $0 < \rho_n - \rho_{n+1} < 1/x$, strict order-monotonicity $(\log I_n)' < (\log I_{n+1})'$, and the explicit weighted Tur\'an functional monotonicity $\varphi_m < \varphi_{m+1}$ for all $m \ge 1$---are stated in full mathematical detail and proved unconditionally in Section~\ref{sec:consumers}.
-  \item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization with verbatim signatures.} Replacing the release-candidate Mathlib pin of v1, we provide a completely standalone zero-Mathlib Lean~4.36.0 development \cite{demoura2021} (\texttt{lean/AmosBound.lean} and \texttt{lean/AuditAxioms.lean}) compiling cleanly with \texttt{-DwarningAsError=true}, \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, and \texttt{0 custom axioms} across 29 audited theorems, with verbatim theorem signatures printed directly in Appendix~\ref{app:lean}.
-  \item \textbf{AST-audited zero-float exact verification.} An independent Python/SymPy verifier (\texttt{src/exact\_verify.py}), audited by AST (\texttt{src/ast\_zero\_float\_audit.py}) to contain zero floating-point literals or numeric imports, checks all 8 symbolic identity suites (including 30 finite partial-sum pairs and 63 Thiruvenkatachar--Nanjundiah Cauchy-product coefficients) and certifies the two-sided Amos sandwich and all four consumers by exact rational interval arithmetic (\texttt{fractions.Fraction}) across 120 rational $(n,x)$ grid points.
+  \item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization with verbatim signatures.} Replacing the release-candidate Mathlib pin of v1, we provide a completely standalone zero-Mathlib Lean~4.36.0 development \cite{demoura2021} (\texttt{lean/AmosBound.lean} and \texttt{lean/AuditAxioms.lean}) compiling cleanly with \texttt{-DwarningAsError=true}, \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, and \texttt{0 custom axioms} across 30 audited theorems, with all 30 verbatim theorem signatures printed directly in Appendix~\ref{app:lean}.
+  \item \textbf{AST-audited zero-float exact verification.} An independent Python/SymPy verifier (\texttt{src/exact\_verify.py}), audited by AST (\texttt{src/ast\_zero\_float\_audit.py}) to contain zero floating-point literals or numeric imports, checks all 9 symbolic identity suites (including 30 finite partial-sum pairs, 63 Thiruvenkatachar--Nanjundiah Cauchy-product coefficients, and exact large-$x$ Riccati asymptotic coefficients) and certifies the two-sided Amos sandwich, the quantitative large-$x$ decay bound, and all four consumers by exact rational interval arithmetic (\texttt{fractions.Fraction}) across 120 rational $(n,x)$ grid points.
 \end{enumerate}
 
 \section{Self-Contained Power-Series Foundations}\label{sec:series}
@@ -178,7 +178,7 @@ For every $n \in \mathbb{N}$:
 \end{proposition}
 
 \begin{proof}
-For (i), by Lemma~\ref{lem:series-terms}(ii), the consecutive term ratio $|t_{n,k+1}(x)/t_{n,k}(x)| = (x/2)^2/((k+1)(n+k+1)) \to 0$ as $k \to \infty$ for every fixed $x \in \mathbb{R}$. Hence $I_n$ has infinite radius of convergence and is differentiable term-by-term on all of $\mathbb{R}$. For $x > 0$, every term is positive by Lemma~\ref{lem:series-terms}(i), so $I_n(x) \ge t_{n,0}(x) + t_{n,1}(x) > t_{n,0}(x) > 0$.
+For (i), at $x = 0$ every term with $n + 2k > 0$ vanishes immediately (giving $I_0(0) = 1$ and $I_n(0) = 0$ for $n \ge 1$). For every fixed $x \neq 0$, Lemma~\ref{lem:series-terms}(ii) gives the consecutive term ratio $|t_{n,k+1}(x)/t_{n,k}(x)| = (x/2)^2/((k+1)(n+k+1)) \to 0$ as $k \to \infty$. Hence $I_n$ has infinite radius of convergence and is differentiable term-by-term on all of $\mathbb{R}$. For $x > 0$, every term is positive by Lemma~\ref{lem:series-terms}(i), so $I_n(x) \ge t_{n,0}(x) + t_{n,1}(x) > t_{n,0}(x) > 0$.
 
 For (ii), when $0 < q_n(x) < 1$, Lemma~\ref{lem:series-terms}(iii) and absolute convergence of the geometric series $\sum_{k=0}^\infty q_n(x)^k = (1 - q_n(x))^{-1}$ yield $I_n(x) = \sum_{k=0}^\infty t_{n,k}(x) \le t_{n,0}(x)\sum_{k=0}^\infty q_n(x)^k = t_{n,0}(x)/(1 - q_n(x))$, which rearranges to \eqref{eq:geom-ub} because $1 - q_n(x) > 0$.
 
@@ -206,7 +206,11 @@ and equivalently
   \;<\; \rho_n(x) \;<\;
   \frac{x}{n + \tfrac{1}{2} + \sqrt{(n+\tfrac{1}{2})^2 + x^2}} =: B_n(x).
 \end{equation}
-Moreover, the strip $(2n+1, 2n+2)$ is asymptotically tight at both endpoints: $\lim_{x \to 0^+} \psi_n(x) = 2n+2$ with $\psi_n(x) = 2n + 2 - \frac{x^2}{2(n+1)(n+2)} + O(x^4)$, and $\lim_{x \to \infty} \psi_n(x) = 2n+1$.
+Moreover, the strip $(2n+1, 2n+2)$ is asymptotically tight at both endpoints without external asymptotic hypotheses: $\lim_{x \to 0^+} \psi_n(x) = 2n+2$ with $\psi_n(x) = 2n + 2 - \frac{x^2}{2(n+1)(n+2)} + O(x^4)$, and for every $x \ge 2n+2$,
+\begin{equation}\label{eq:large-x-decay}
+  2n + 1 \;<\; \psi_n(x) \;<\; 2n + 1 + \frac{2n+2}{x},
+\end{equation}
+whence $\lim_{x \to \infty} \psi_n(x) = 2n+1$.
 \end{theorem}
 
 \begin{theorem}[Four unconditional consumer theorems]\label{thm:consumers}
@@ -255,9 +259,10 @@ In particular:
   \item[\textnormal{(ii)}] Setting $a = n + 1$ gives $L_n(x) = U(n+1, x)$ and $L_n^{-1} - L_n = (2n+2)/x$.
   \item[\textnormal{(iii)}] For any $r > 0$,
   \begin{equation}\label{eq:equiv-strip}
-    2n + 1 < \psi_n(x) \iff \rho_n(x) < B_n(x), \qquad
-    \psi_n(x) < 2n + 2 \iff L_n(x) < \rho_n(x).
+    2n + 1 < x\bigl(r^{-1} - r\bigr) \iff r < B_n(x), \qquad
+    x\bigl(r^{-1} - r\bigr) < 2n + 2 \iff L_n(x) < r;
   \end{equation}
+  in particular, taking $r = \rho_n(x)$ gives $2n + 1 < \psi_n(x) \iff \rho_n(x) < B_n(x)$ and $\psi_n(x) < 2n + 2 \iff L_n(x) < \rho_n(x)$.
 \end{enumerate}
 \end{lemma}
 
@@ -383,17 +388,53 @@ Substituting $\rho_n'(c) = \rho_n(c)/c$ into \eqref{eq:psi-deriv} collapses the 
 (Machine-checked as Theorems~20--21 in \texttt{AmosBound.lean}.)
 \end{proof}
 
+\begin{lemma}[Large-argument quantitative decay barrier]\label{lem:large-x}
+For every $n \in \mathbb{N}$, define the curve $g_n(x) := 2n + 1 + \frac{2n+2}{x}$ for $x > 0$. If $c \ge 2n + 2$ satisfies $\psi_n(c) = g_n(c)$, then $\rho_n'(c) = \frac{2n+2}{c^2}\rho_n(c)$ and
+\[
+  \psi_n'(c) - g_n'(c) \;<\; 0.
+\]
+\end{lemma}
+
+\begin{proof}
+At $\psi_n(c) = 2n + 1 + \frac{2n+2}{c}$, we have $\rho_n(c)^{-1} - \rho_n(c) = \frac{2n+1}{c} + \frac{2n+2}{c^2}$. Substituting into the Riccati equation \eqref{eq:riccati} gives
+\[
+  \rho_n'(c) = 1 - \left(\frac{1}{\rho_n(c)} - \rho_n(c) - \frac{2n+2}{c^2}\right)\rho_n(c) - \rho_n(c)^2 = \frac{2n+2}{c^2}\,\rho_n(c).
+\]
+Inserting this into \eqref{eq:psi-deriv} and subtracting $g_n'(c) = -\frac{2n+2}{c^2}$ yields
+\[
+  \psi_n'(c) - g_n'(c)
+  = \frac{2n+1}{c} + \frac{2(2n+2)}{c^2} - \frac{2n+2}{c}\left(\rho_n(c) + \frac{1}{\rho_n(c)}\right).
+\]
+Because $(\rho_n(c) - 1)^2 \ge 0$ implies $\rho_n(c) + \rho_n(c)^{-1} \ge 2$, we obtain
+\[
+  \psi_n'(c) - g_n'(c)
+  \;\le\; \frac{2n+1 - 2(2n+2)}{c} + \frac{2(2n+2)}{c^2}
+  = \frac{2(2n+2) - (2n+3)c}{c^2} \;<\; 0,
+\]
+since $c \ge 2n + 2$ implies $(2n+3)c \ge (2n+3)(2n+2) = 4n^2 + 10n + 6 > 4n + 4 = 2(2n+2)$ for every $n \in \mathbb{N}$. (Machine-checked as Theorem~\texttt{large\_x\_touch\_deriv\_neg} in \texttt{AmosBound.lean}.)
+\end{proof}
+
 \begin{proof}[Proof of Theorem~\ref{thm:amos}]
 Fix $n \in \mathbb{N}$. We prove $\psi_n(x) > 2n+1$ for all $x > 0$ by first-crossing contradiction. Suppose $\psi_n(x_1) \le 2n+1$ for some $x_1 > 0$. By Lemma~\ref{lem:zone}(ii), $x_1 > 1/4$. Consider $S_- := \{y \in [1/4, x_1] : \psi_n(y) \le 2n+1\}$. Because $\psi_n$ is continuous on $[1/4, x_1]$ (Proposition~\ref{prop:analytic}(iv)), $S_-$ is nonempty ($x_1 \in S_-$) and compact, so $c := \inf S_- \in S_-$. Since $\psi_n(1/4) > 2n+1$, we have $c > 1/4$ and $\psi_n(y) > 2n+1$ for all $y \in (1/4, c)$. Left-continuity at $c$ forces $\psi_n(c) \ge 2n+1$, while $c \in S_-$ gives $\psi_n(c) \le 2n+1$; hence $\psi_n(c) = 2n+1$. By Lemma~\ref{lem:touch}(i), $\psi_n'(c) = (2n+1)/c > 0$. By definition of the derivative, there exists $\varepsilon > 0$ such that $(\psi_n(y) - \psi_n(c))/(y - c) > 0$ for all $y \in (c-\varepsilon, c)$, whence $\psi_n(y) < \psi_n(c) = 2n+1$ on $(\max(1/4, c-\varepsilon), c)$, contradicting minimality of $c$. Thus $\psi_n(x) > 2n+1$ for all $x > 0$.
 
-The proof of $\psi_n(x) < 2n+2$ is completely symmetric. If $\psi_n(x_1) \ge 2n+2$ for some $x_1 > 0$, then $x_1 > 1/4$ by Lemma~\ref{lem:zone}(iii). Letting $c := \inf\{y \in [1/4, x_1] : \psi_n(y) \ge 2n+2\}$ gives $c > 1/4$, $\psi_n(c) = 2n+2$, and $\psi_n(y) < 2n+2$ on $(1/4, c)$. By Lemma~\ref{lem:touch}(ii), $\psi_n'(c) = -2\rho_n(c) < 0$, so there exists $\varepsilon > 0$ such that $\psi_n(y) > 2n+2$ on $(\max(1/4, c-\varepsilon), c)$, contradicting minimality of $c$. Hence $2n+1 < \psi_n(x) < 2n+2$ for all $x > 0$. (The abstract first-crossing closure steps are machine-checked as Theorems~22--23 in \texttt{AmosBound.lean}.) The two-sided sandwich \eqref{eq:two-sided} follows immediately from Lemma~\ref{lem:calibration}(iii).
+The proof of $\psi_n(x) < 2n+2$ is completely symmetric. If $\psi_n(x_1) \ge 2n+2$ for some $x_1 > 0$, then $x_1 > 1/4$ by Lemma~\ref{lem:zone}(iii). Letting $c := \inf\{y \in [1/4, x_1] : \psi_n(y) \ge 2n+2\}$ gives $c > 1/4$, $\psi_n(c) = 2n+2$, and $\psi_n(y) < 2n+2$ on $(1/4, c)$. By Lemma~\ref{lem:touch}(ii), $\psi_n'(c) = -2\rho_n(c) < 0$, so there exists $\varepsilon > 0$ such that $\psi_n(y) > 2n+2$ on $(\max(1/4, c-\varepsilon), c)$, contradicting minimality of $c$. Hence $2n+1 < \psi_n(x) < 2n+2$ for all $x > 0$. (The abstract first-crossing closure steps are machine-checked as \texttt{lower\_barrier\_global} and \texttt{upper\_barrier\_global} in \texttt{AmosBound.lean}.) The two-sided sandwich \eqref{eq:two-sided} follows immediately from Lemma~\ref{lem:calibration}(iii).
 
 For endpoint sharpness: as $x \to 0^+$, $I_n(x) = t_{n,0}(x)\bigl(1 + \frac{x^2}{4(n+1)} + O(x^4)\bigr)$ gives
 \[
   \rho_n(x) = \frac{x}{2(n+1)}\left(1 - \frac{x^2}{4(n+1)(n+2)} + O(x^4)\right),
 \]
-whence $\psi_n(x) = \frac{x}{\rho_n(x)} - x\rho_n(x) = 2(n+1) - \frac{x^2}{2(n+1)(n+2)} + O(x^4) \to 2n+2$. As $x \to \infty$, the classical Hankel asymptotic expansion \cite[10.40.1]{dlmf} gives $\rho_n(x) = 1 - \frac{n+1/2}{x} + \frac{n(n+1)-1/4}{2x^2} + O(x^{-3})$, whence $\psi_n(x) = 2n+1 + \frac{1}{2x} + O(x^{-2}) \to 2n+1$ (and $B_n(x) - \rho_n(x) = \frac{1}{4x^2} + O(x^{-3})$, whereas $\rho_n(x) - L_n(x) = \frac{1}{2x} + O(x^{-2})$).
+whence $\psi_n(x) = \frac{x}{\rho_n(x)} - x\rho_n(x) = 2(n+1) - \frac{x^2}{2(n+1)(n+2)} + O(x^4) \to 2n+2$. For the large-$x$ endpoint, let $g_n(x) := 2n + 1 + \frac{2n+2}{x}$. At $x_0 := 2n + 2$, we already know $\psi_n(x_0) < 2n + 2 = g_n(x_0)$. If $\psi_n(x_1) \ge g_n(x_1)$ for some $x_1 > x_0$, then $c := \inf\{y \in [x_0, x_1] : \psi_n(y) \ge g_n(y)\}$ satisfies $c > x_0 = 2n + 2$, $\psi_n(c) = g_n(c)$, and $\psi_n(y) < g_n(y)$ on $[x_0, c)$, contradicting $(\psi_n - g_n)'(c) < 0$ from Lemma~\ref{lem:large-x}. This proves \eqref{eq:large-x-decay} for all $x \ge 2n + 2$, and by the squeeze theorem $\lim_{x \to \infty} \psi_n(x) = 2n + 1$ with no external asymptotic reference.
 \end{proof}
+
+\begin{remark}[Exact large-$x$ Hankel asymptotics]\label{rem:hankel}
+For completeness, substituting $\rho_n(x) = 1 - \frac{n+1/2}{x} + \frac{b_2}{x^2} + O(x^{-3})$ into the Riccati equation \eqref{eq:riccati} (or expanding \cite[10.40.1]{dlmf}) fixes $b_2 = \frac{n^2 - 1/4}{2}$ for every $n \in \mathbb{N}$:
+\[
+  \rho_n(x) = 1 - \frac{n + \tfrac{1}{2}}{x} + \frac{n^2 - \tfrac{1}{4}}{2x^2} + O(x^{-3}),
+  \qquad
+  \psi_n(x) = 2n + 1 + \frac{2n + 1}{2x} + O(x^{-2}),
+\]
+yielding $B_n(x) - \rho_n(x) = \frac{2n+1}{4x^2} + O(x^{-3})$ and $\rho_n(x) - L_n(x) = \frac{1}{2x} + O(x^{-2})$ as $x \to \infty$ (symbolically verified in \texttt{src/exact\_verify.py}). Note that our self-contained bound \eqref{eq:large-x-decay} captures the exact $O(1/x)$ decay rate uniformly in $n$ up to a constant factor $\frac{2n+2}{n+1/2} \le 4$.
+\end{remark}
 
 \begin{figure}[t]
   \centering
@@ -447,7 +488,7 @@ For integer orders, Thiruvenkatachar and Nanjundiah \cite{thiruvenkatachar1951} 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_consumers_slack.pdf}
-  \caption{(a) Tightness of the two-sided Amos sandwich across $x \in [0.05, 40]$ for $n \in \{0, 1, 5, 20\}$: solid curves show $B_n(x) - \rho_n(x) \sim \frac{1}{4x^2}$ and dashed curves show $\rho_n(x) - L_n(x) \sim \frac{1}{2x}$. (b) Unconditional positive consumer margins $\varphi_{m+1}(x) - \varphi_m(x) > 0$ (solid) and $(\log I_{m+1})'(x) - (\log I_m)'(x) > 0$ (dashed) for $m \in \{1, 2, 5\}$.}
+  \caption{(a) Tightness of the two-sided Amos sandwich across $x \in [0.05, 40]$ for $n \in \{0, 1, 5, 20\}$: solid curves show $B_n(x) - \rho_n(x) \sim \frac{2n+1}{4x^2}$ and dashed curves show $\rho_n(x) - L_n(x) \sim \frac{1}{2x}$. (b) Unconditional positive consumer margins $\varphi_{m+1}(x) - \varphi_m(x) > 0$ (solid) and $(\log I_{m+1})'(x) - (\log I_m)'(x) > 0$ (dashed) for $m \in \{1, 2, 5\}$.}
   \label{fig:consumers}
 \end{figure}
 
@@ -455,23 +496,23 @@ For integer orders, Thiruvenkatachar and Nanjundiah \cite{thiruvenkatachar1951} 
 
 \subsection{Standalone Zero-Mathlib Lean~4.36.0 Formalization and Scope}\label{sec:lean-scope}
 
-To eliminate heavy toolchain fragmentation and external library drift, the v2 artifact repository (\url{https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2}, release tag \texttt{v1.0.0}) provides a completely standalone zero-Mathlib Lean~4.36.0 formalization in the file \texttt{lean/AmosBound.lean} (29 theorems), audited by \texttt{lean/AuditAxioms.lean}. It imports \emph{only} Lean~4.36.0 core modules (\texttt{Init.Grind.Ring} and \texttt{Init.Grind.Ordered}), compiles in under 10 seconds with
+To eliminate heavy toolchain fragmentation and external library drift, the v2 artifact repository (\url{https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2}, release tag \texttt{v1.0.1}) provides a completely standalone zero-Mathlib Lean~4.36.0 formalization in the file \texttt{lean/AmosBound.lean} (30 audited theorems), audited by \texttt{lean/AuditAxioms.lean}. It imports \emph{only} Lean~4.36.0 core modules (\texttt{Init.Grind.Ring} and \texttt{Init.Grind.Ordered}), compiles in under 10 seconds with
 \[
   \texttt{lean -DwarningAsError=true -o AmosBound.olean AmosBound.lean},
 \]
-and passes \texttt{LEAN\_PATH=. lean -DwarningAsError=true AuditAxioms.lean} with \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, and \texttt{0 custom axioms}: three concrete/arithmetic theorems depend on no axioms at all, and the remaining 26 depend exclusively on the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+and passes \texttt{LEAN\_PATH=. lean -DwarningAsError=true AuditAxioms.lean} with \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, and \texttt{0 custom axioms}: three concrete/arithmetic theorems depend on no axioms at all, and the remaining 27 depend exclusively on the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 We state the formalization boundary with complete precision:
 \begin{itemize}
-  \item \textbf{Machine-checked in standalone Lean~4.36.0 (29 audited theorems):} All ordered-field algebraic laws; factorial positivity; power-series term positivity, step ratio, uniform geometric domination $t_{n,k} \le t_{n,0} q_n^k$, leading-term identities, and exact finite partial-sum recurrence and upward/downward derivative identities (Theorems~1--10); generic Amos calibration, Riccati nullcline root and positivity below root, antitonicity equivalences for both $B_n$ and $L_n$, and the recurrence-$\psi$ shift identity (Theorems~11--16); explicit uniform zone ratio bounds ($q_n \le 1/64$, $q_{n+1} \le 1/128$, $q_{n+2} \le 1/192$) and both zone inequalities $\psi_n > 2n+1$ and $\psi_n < 2n+2$ on $0 < x \le 1/4$ (Theorems~17--19); both touch derivative collapses $\psi_n'(c) = (2n+1)/c > 0$ and $\psi_n'(c) = -2\rho_n(c) < 0$ (Theorems~20--21); abstract global lower and upper barrier closure theorems (Theorems~22--23); all four consumer theorems including the exact $\varphi$-monotonicity factorization (Theorems~24--27); and two kernel-reduced Pythagorean calibration witnesses at $(n=1, x=2, B_1(2)=1/2)$ and $(n=2, x=4, L_2(4)=1/2)$ (Theorems~28--29).
-  \item \textbf{Real-analytic bridge proved in prose (Sections~\ref{sec:series} and \ref{sec:proof}):} Because \texttt{AmosBound.lean} deliberately avoids Mathlib's real-analysis library, passing $N \to \infty$ from finite partial sums to the entire series $I_n(x)$, instantiating the ordered field $F = \mathbb{R}$ with $\sqrt{\cdot}$, compactness of $S_\pm \subset [1/4, x_1]$ yielding the first crossing $c = \inf S_\pm$, and deducing a left neighborhood sign from $\psi_n'(c) \gtrless 0$ are proved by standard real analysis in Sections~\ref{sec:series}--\ref{sec:proof} and enter Theorems~18, 19, 22, and 23 of \texttt{AmosBound.lean} as explicit, visible hypotheses.
+  \item \textbf{Machine-checked in standalone Lean~4.36.0 (30 audited theorems):} All ordered-field algebraic laws; factorial positivity; power-series term positivity, step ratio, uniform geometric domination $t_{n,k} \le t_{n,0} q_n^k$, leading-term identities, and exact finite partial-sum recurrence and upward/downward derivative identities; generic Amos calibration, Riccati nullcline root and positivity below root, antitonicity equivalences for both $B_n$ and $L_n$, and the recurrence-$\psi$ shift identity; explicit uniform zone ratio bounds ($q_n \le 1/64$, $q_{n+1} \le 1/128$, $q_{n+2} \le 1/192$) and both zone inequalities $\psi_n > 2n+1$ and $\psi_n < 2n+2$ on $0 < x \le 1/4$; both strip touch derivative collapses $\psi_n'(c) = (2n+1)/c > 0$ and $\psi_n'(c) = -2\rho_n(c) < 0$ plus the large-$x$ decay touch inequality $(\psi_n - g_n)'(c) < 0$ for $c \ge 2n+2$; abstract global lower and upper barrier closure theorems; all four consumer theorems including the exact $\varphi$-monotonicity factorization; and two kernel-reduced Pythagorean calibration witnesses at $(n=1, x=2, B_1(2)=1/2)$ and $(n=2, x=4, L_2(4)=1/2)$.
+  \item \textbf{Real-analytic bridge proved in prose (Sections~\ref{sec:series} and \ref{sec:proof}):} Because \texttt{AmosBound.lean} deliberately avoids Mathlib's real-analysis library, passing $N \to \infty$ from finite partial sums to the entire series $I_n(x)$, instantiating the ordered field $F = \mathbb{R}$ with $\sqrt{\cdot}$, compactness of $S_\pm \subset [1/4, x_1]$ yielding the first crossing $c = \inf S_\pm$, and deducing a left neighborhood sign from $\psi_n'(c) \gtrless 0$ are proved by standard real analysis in Sections~\ref{sec:series}--\ref{sec:proof} and enter \texttt{zone\_psi\_gt\_lower}, \texttt{zone\_psi\_lt\_upper}, \texttt{lower\_barrier\_global}, and \texttt{upper\_barrier\_global} as explicit, visible hypotheses (printed verbatim in Appendix~\ref{app:lean}).
   \item \textbf{Order scope:} Only integer orders $n \in \mathbb{N}$ over the power-series definition of $I_n$ are treated here. Extension to non-integer real orders $\nu > -1$ is addressed in our companion record \cite{eriksson_real_order}; no identification with an external special-functions library object is claimed.
 \end{itemize}
 
 \begin{table}[t]
 \centering
 \footnotesize
-\caption{Theorem-to-artifact map for the 29 standalone zero-Mathlib Lean~4.36.0 theorems in \texttt{lean/AmosBound.lean}. Every entry is audited by \texttt{lean/AuditAxioms.lean} with \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, and \texttt{0 custom axioms}.}
+\caption{Theorem-to-artifact map for all 30 standalone zero-Mathlib Lean~4.36.0 theorems in \texttt{lean/AmosBound.lean}. Every entry is audited by \texttt{lean/AuditAxioms.lean} with \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 native\_decide}, and \texttt{0 custom axioms}.}
 \label{tab:lean-map}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
@@ -487,7 +528,8 @@ Calibration \& Riccati nullcline (Lem.~\ref{lem:calibration}) & \texttt{amos\_ca
 & \texttt{psi\_gt\_iff\_lt\_upper}, \texttt{psi\_lt\_iff\_gt\_lower} & standard 3 \\
 Recurrence-$\psi$ shift identity \eqref{eq:psi-shift} & \texttt{psi\_eq\_turan\_shift} & standard 3 \\
 Uniform small-argument zone (Lem.~\ref{lem:zone}) & \texttt{zone\_q\_bounds}, \texttt{zone\_psi\_gt\_lower}, \texttt{zone\_psi\_lt\_upper} & standard 3 \\
-Dual touch collapses (Lem.~\ref{lem:touch}) & \texttt{lower\_touch\_deriv\_pos}, \texttt{upper\_touch\_deriv\_neg} & standard 3 \\
+Dual touch \& large-$x$ decay (Lem.~\ref{lem:touch}, \ref{lem:large-x}) & \texttt{lower\_touch\_deriv\_pos}, \texttt{upper\_touch\_deriv\_neg}, & standard 3 \\
+& \texttt{large\_x\_touch\_deriv\_neg} & standard 3 \\
 Global first-crossing barrier closure & \texttt{lower\_barrier\_global}, \texttt{upper\_barrier\_global} & standard 3 \\
 Four unconditional consumers (Thm.~\ref{thm:consumers}) & \texttt{turan\_inequality\_of\_psi\_lt}, \texttt{unit\_step\_and\_logderiv\_of\_psi\_gt}, & standard 3 \\
 & \texttt{amos\_smallness\_of\_psi\_gt}, \texttt{phi\_monotonicity\_of\_psi\_gt} & standard 3 \\
@@ -501,14 +543,14 @@ Pythagorean calibration witnesses & \texttt{pythagorean\_upper\_witness\_n1\_x2}
 
 As an independent computational cross-check, the script \texttt{src/exact\_verify.py} (audited by \texttt{src/ast\_zero\_float\_audit.py} to contain \emph{zero} floating-point literals, calls, or numeric libraries) performs two exact verification suites, both executed under \texttt{pytest -W error}:
 \begin{enumerate}
-  \item \textbf{Exact symbolic verification (SymPy):} Verifies to exact symbolic zero the Riccati ODE \eqref{eq:riccati}, both upper and lower calibration identities \eqref{eq:cal-id}, both antitonicity factorizations, the recurrence-$\psi$ shift identity \eqref{eq:psi-shift}, both touch derivative collapses (Lemma~\ref{lem:touch}), the exact $\varphi$-monotonicity factorization \eqref{eq:phi-factor}, all 30 finite partial-sum recurrence and derivative pairs for $0 \le n \le 4, 0 \le N \le 5$, and all 63 Thiruvenkatachar--Nanjundiah Cauchy-product Tur\'an coefficients for $0 \le n \le 6, 0 \le m \le 8$.
+  \item \textbf{Exact symbolic verification (SymPy, 9 suites):} Verifies to exact symbolic zero the Riccati ODE \eqref{eq:riccati}, both upper and lower calibration identities \eqref{eq:cal-id}, both antitonicity factorizations, the recurrence-$\psi$ shift identity \eqref{eq:psi-shift}, both touch derivative collapses (Lemma~\ref{lem:touch}), the exact $\varphi$-monotonicity factorization \eqref{eq:phi-factor}, all 30 finite partial-sum recurrence and derivative pairs for $0 \le n \le 4, 0 \le N \le 5$, all 63 Thiruvenkatachar--Nanjundiah Cauchy-product Tur\'an coefficients for $0 \le n \le 6, 0 \le m \le 8$, and the exact large-$x$ Riccati asymptotic coefficients of Remark~\ref{rem:hankel}.
   \item \textbf{120-point exact rational-interval certification (\texttt{fractions.Fraction}):} For every pair in the grid
   \[
     n \in \{0, 1, 2, 3, 4, 5, 8, 12, 16, 20\}
     \;\times\;
     x \in \bigl\{\tfrac{1}{100}, \tfrac{1}{10}, \tfrac{1}{4}, \tfrac{1}{2}, 1, 2, 4, 6, 10, 15, 25, 40\bigr\},
   \]
-  we compute provably strict rational enclosures $I_m^{\mathrm{lo}}(x) < I_m(x) < I_m^{\mathrm{hi}}(x)$ using the positive partial sum plus the proven geometric remainder majorant $t_{m,K+1}/(1 - r_{K+1})$ once $r_{K+1} \le 1/4$ and tail ratio $\le 10^{-24}$. Across all 120 grid points (and all 108 points with $m = n \ge 1$), exact rational arithmetic certifies $2n+1 < \psi_n^{\mathrm{lo}} \le \psi_n^{\mathrm{hi}} < 2n+2$, both squared radical bounds $L_n < \rho_n < B_n$, the strict Tur\'an inequality $I_n^{\mathrm{hi}} I_{n+2}^{\mathrm{hi}} < (I_{n+1}^{\mathrm{lo}})^2$, the unit-step inequality, log-derivative monotonicity, and $\varphi_m^{\mathrm{hi}} < \varphi_{m+1}^{\mathrm{lo}}$. Representative certified values appear in Table~\ref{tab:grid}; the grid minimum slacks are $\psi_0(40) - 1 \ge 0.012823761024$ (consistent with $\frac{1}{2\cdot 40} = 0.0125$), $42 - \psi_{20}(1/100) \ge 1.08225 \times 10^{-7}$ (matching $\frac{(1/100)^2}{2 \cdot 21 \cdot 22} \approx 1.08225 \times 10^{-7}$), and $\varphi_2(40) - \varphi_1(40) \ge 0.007453133421$.
+  we compute provably strict rational enclosures $I_m^{\mathrm{lo}}(x) < I_m(x) < I_m^{\mathrm{hi}}(x)$ using the positive partial sum plus the proven geometric remainder majorant $t_{m,K+1}/(1 - r_{K+1})$ once $r_{K+1} \le 1/4$ and tail ratio $\le 10^{-24}$. Across all 120 grid points (and all 108 points with $m = n \ge 1$), exact rational arithmetic certifies $2n+1 < \psi_n^{\mathrm{lo}} \le \psi_n^{\mathrm{hi}} < 2n+2$, the quantitative large-$x$ decay bound $\psi_n^{\mathrm{hi}} < 2n+1 + (2n+2)/x$ whenever $x \ge 2n+2$, both squared radical bounds $L_n < \rho_n < B_n$, the strict Tur\'an inequality $I_n^{\mathrm{hi}} I_{n+2}^{\mathrm{hi}} < (I_{n+1}^{\mathrm{lo}})^2$, the unit-step inequality, log-derivative monotonicity, and $\varphi_m^{\mathrm{hi}} < \varphi_{m+1}^{\mathrm{lo}}$. Representative certified values appear in Table~\ref{tab:grid}; the grid minimum slacks are $\psi_0(40) - 1 \ge 0.012823761024$ (consistent with $\frac{2\cdot 0 + 1}{2\cdot 40} = 0.0125$), $42 - \psi_{20}(1/100) \ge 1.08225 \times 10^{-7}$ (matching $\frac{(1/100)^2}{2 \cdot 21 \cdot 22} \approx 1.08225 \times 10^{-7}$), and $\varphi_2(40) - \varphi_1(40) \ge 0.007453133421$.
 \end{enumerate}
 
 \begin{table}[t]
@@ -535,82 +577,99 @@ $20$ & $40$  & $0.608035039793$ & $41.464280782167$ & $0.4642807822$ & $0.535719
 
 \section{Reproducibility and Conclusion}\label{sec:conclusion}
 
-All code, Lean~4.36.0 sources, exact verification certificates, tests, figure scripts, and GitHub Actions CI workflows are archived under the MIT license in our public repository \url{https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2} (release tag \texttt{v1.0.0}) and permanently deposited at \url{https://airr.science/papers/ARR-2026-17K7KRR6NH9ZVAEJ/}. From a clean clone at tag \texttt{v1.0.0} with Lean~4.36.0 and Python~3.12 (\texttt{sympy}, \texttt{pytest}), every formal and exact computational claim reproduces via:
+All code, Lean~4.36.0 sources, exact verification certificates, tests, figure scripts, and GitHub Actions CI workflows are archived under the MIT license in our public repository \url{https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2} (release tag \texttt{v1.0.1}) and permanently deposited at \url{https://airr.science/papers/ARR-2026-17K7KRR6NH9ZVAEJ/}. From a clean clone at tag \texttt{v1.0.1} with Lean~4.36.0 and Python~3.12 (\texttt{sympy}, \texttt{pytest}), every formal and exact computational claim reproduces via:
 \begin{lstlisting}
 cd lean && lean -DwarningAsError=true -o AmosBound.olean AmosBound.lean \
   && LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
 cd .. && python3 src/ast_zero_float_audit.py && python3 src/exact_verify.py && pytest -W error -v
 \end{lstlisting}
-In summary, the dual $\psi$-barrier unifies Amos's upper and lower bounds, the strict Tur\'an inequality, the two-sided unit-step inequality, log-derivative monotonicity, and the weighted Tur\'an $\varphi$-monotonicity step into one derivative-free strip invariant $2n+1 < \psi_n(x) < 2n+2$, fully proved from the power series and audited in standalone zero-Mathlib Lean~4.36.0 and zero-float rational arithmetic.
+In summary, the dual $\psi$-barrier unifies Amos's upper and lower bounds, the strict Tur\'an inequality, the two-sided unit-step inequality, log-derivative monotonicity, the weighted Tur\'an $\varphi$-monotonicity step, and the quantitative large-$x$ decay bound into one derivative-free strip invariant $2n+1 < \psi_n(x) < 2n+2$, fully proved from the power series and audited in standalone zero-Mathlib Lean~4.36.0 and zero-float rational arithmetic.
 
 \appendix
-\section{Verbatim Lean~4.36.0 Theorem Signatures}\label{app:lean}
+\section{Verbatim Lean~4.36.0 Theorem Signatures (All 30 Audited Theorems)}\label{app:lean}
 
-For direct inspection from the canonical PDF alone, we print verbatim the key theorem signatures from \texttt{lean/AmosBound.lean} (in namespace \texttt{AmosBound}, parameterized over any linearly ordered field \texttt{[Field F] [LE F] [LT F] [Std.IsLinearOrder F] [Std.LawfulOrderLT F] [OrderedRing F]} from Lean~4.36.0 core \texttt{Init.Grind}):
+For direct inspection from the canonical PDF alone, we print verbatim all 30 audited theorem signatures from \texttt{lean/AmosBound.lean} (in namespace \texttt{AmosBound}, parameterized over any linearly ordered field \texttt{[Field F] [LE F] [LT F] [Std.IsLinearOrder F] [Std.LawfulOrderLT F] [OrderedRing F]} from Lean~4.36.0 core \texttt{Init.Grind}):
 
 \begin{lstlisting}
+theorem fact_pos : ∀ n : Nat, 0 < fact n
+theorem besselTerm_pos (n k : Nat) {x : F} (hx : 0 < x) : 0 < besselTerm n k x
+theorem besselTerm_step (n k : Nat) (x : F) :
+    besselTerm n (k + 1) x = besselTerm n k x * ((x / 2) ^ 2 / nc ((k + 1) * (n + k + 1)))
 theorem besselTerm_le_geometric (n : Nat) {x : F} (hx : 0 < x) :
     ∀ k : Nat, besselTerm n k x ≤ besselTerm n 0 x * (besselQ n x) ^ k
-
+theorem besselTerm_zero_succ (n : Nat) (x : F) :
+    nc (2 * (n + 1)) * besselTerm (n + 1) 0 x = x * besselTerm n 0 x
+theorem besselTerm_turan_zero (n : Nat) {x : F} (hx : 0 < x) :
+    nc (n + 2) * besselTerm n 0 x * besselTerm (n + 2) 0 x = nc (n + 1) * (besselTerm (n + 1) 0 x) ^ 2
+theorem besselTerm_recurrence_step (n k : Nat) {x : F} (hx : 0 < x) :
+    besselTerm n (k + 1) x - besselTerm (n + 2) k x = (2 * nc (n + 1) / x) * besselTerm (n + 1) (k + 1) x
 theorem besselPartialSum_recurrence (n : Nat) {x : F} (hx : 0 < x) :
     ∀ N : Nat, besselPartialSum n (N + 1) x - besselPartialSum (n + 2) N x =
       (2 * nc (n + 1) / x) * besselPartialSum (n + 1) (N + 1) x
-
 theorem besselPartialSum_deriv_down (n : Nat) {x : F} (hx : 0 < x) :
     ∀ N : Nat, besselPartialDeriv (n + 1) N x =
       besselPartialSum n N x - (nc (n + 1) / x) * besselPartialSum (n + 1) N x
-
 theorem besselPartialSum_deriv_up (n : Nat) {x : F} (hx : 0 < x) :
     ∀ N : Nat, besselPartialDeriv n (N + 1) x =
       besselPartialSum (n + 1) N x + (nc n / x) * besselPartialSum n (N + 1) x
-
-theorem amos_calibration {a x s : F} (ha : 0 < a) (hx : 0 < x) (hs : 0 < s)
-    (hsq : s ^ 2 = a ^ 2 + x ^ 2) :
+theorem amos_calibration {a x s : F} (ha : 0 < a) (hx : 0 < x) (hs : 0 < s) (hsq : s ^ 2 = a ^ 2 + x ^ 2) :
     let B := amosFrac a x s; 0 < B ∧ B = (s - a) / x ∧ B⁻¹ - B = 2 * a / x
-
+theorem riccatiQ_amos_root (n : Nat) {x s : F} (hx : 0 < x) (hs : 0 < s)
+    (hsq : s ^ 2 = (nc n + 1 / 2) ^ 2 + x ^ 2) : riccatiQ n x (amosFrac (nc n + 1 / 2) x s) = 0
+theorem riccatiQ_pos_of_lt (n : Nat) {x y B : F} (hx : 0 < x) (hy0 : 0 ≤ y) (hyB : y < B)
+    (hroot : riccatiQ n x B = 0) : 0 < riccatiQ n x y
 theorem psi_gt_iff_lt_upper (n : Nat) {x r B : F} (hx : 0 < x) (hr : 0 < r) (hB : 0 < B)
-    (hcal : B⁻¹ - B = (2 * nc n + 1) / x) :
-    2 * nc n + 1 < besselPsi x r ↔ r < B
-
+    (hcal : B⁻¹ - B = (2 * nc n + 1) / x) : 2 * nc n + 1 < besselPsi x r ↔ r < B
 theorem psi_lt_iff_gt_lower (n : Nat) {x r L : F} (hx : 0 < x) (hr : 0 < r) (hL : 0 < L)
-    (hcal : L⁻¹ - L = (2 * nc n + 2) / x) :
-    besselPsi x r < 2 * nc n + 2 ↔ L < r
-
-theorem zone_psi_gt_lower (n : Nat) {x I0 I1 : F}
-    (hx : 0 < x) (hzone : x ≤ 1 / 4) (hI0 : 0 < I0) (hI1 : 0 < I1)
-    (hub : (1 - besselQ (n + 1) x) * I1 ≤ besselTerm (n + 1) 0 x)
-    (hlb : besselTerm n 0 x < I0) :
-    2 * nc n + 1 < besselPsi x (I1 / I0)
-
-theorem zone_psi_lt_upper (n : Nat) {x I0 I1 I2 : F}
-    (hx : 0 < x) (hzone : x ≤ 1 / 4) (hI0 : 0 < I0) (hI1 : 0 < I1) (hI2 : 0 < I2)
-    (hub0 : (1 - besselQ n x) * I0 ≤ besselTerm n 0 x)
-    (hub2 : (1 - besselQ (n + 2) x) * I2 ≤ besselTerm (n + 2) 0 x)
-    (hlb1 : besselTerm (n + 1) 0 x < I1)
+    (hcal : L⁻¹ - L = (2 * nc n + 2) / x) : besselPsi x r < 2 * nc n + 2 ↔ L < r
+theorem psi_eq_turan_shift (n : Nat) {x I0 I1 I2 : F} (hx : 0 < x) (h0 : 0 < I0) (h1 : 0 < I1)
     (hrec : I0 - I2 = (2 * nc (n + 1) / x) * I1) :
-    I0 * I2 < I1 ^ 2 ∧ besselPsi x (I1 / I0) < 2 * nc n + 2
-
-theorem lower_touch_deriv_pos (n : Nat) {c r r' psi' : F}
-    (hc : 0 < c) (hr : 0 < r) (hric : r' = riccatiQ n c r)
-    (hpsi' : psi' = (r⁻¹ - r) - c * (r⁻¹ ^ 2 + 1) * r')
-    (htouch : besselPsi c r = 2 * nc n + 1) :
-    r' = 0 ∧ psi' = (2 * nc n + 1) / c ∧ 0 < psi'
-
-theorem upper_touch_deriv_neg (n : Nat) {c r r' psi' : F}
-    (hc : 0 < c) (hr : 0 < r) (hric : r' = riccatiQ n c r)
-    (hpsi' : psi' = (r⁻¹ - r) - c * (r⁻¹ ^ 2 + 1) * r')
-    (htouch : besselPsi c r = 2 * nc n + 2) :
-    r' = r / c ∧ psi' = -(2 * r) ∧ psi' < 0
-
-theorem phi_monotonicity_of_psi_gt (m : Nat) (hm : 1 ≤ m) {x R0 R1 R2 : F}
-    (hx : 0 < x) (hR0 : 0 < R0) (hR1 : 0 < R1)
-    (hrec0 : R0⁻¹ = R1 + 2 * nc m / x)
-    (hrec2 : R2 = R1⁻¹ - 2 * nc (m + 1) / x)
-    (hpsi : 2 * nc m + 1 < besselPsi x R1) :
+    besselPsi x (I1 / I0) = 2 * nc (n + 1) - x * (I1 / I0 - I2 / I1)
+theorem zone_q_bounds (n : Nat) {x : F} (hx : 0 < x) (hzone : x ≤ 1 / 4) :
+    besselQ n x ≤ 1 / 64 ∧ besselQ (n + 1) x ≤ 1 / 128 ∧
+    besselQ (n + 2) x ≤ 1 / 192 ∧ 2 * nc (n + 1) * besselQ (n + 1) x ≤ x ^ 2 / 2
+theorem zone_psi_gt_lower (n : Nat) {x I0 I1 : F} (hx : 0 < x) (hzone : x ≤ 1 / 4) (hI0 : 0 < I0) (hI1 : 0 < I1)
+    (hub : (1 - besselQ (n + 1) x) * I1 ≤ besselTerm (n + 1) 0 x) (hlb : besselTerm n 0 x < I0) :
+    2 * nc n + 1 < besselPsi x (I1 / I0)
+theorem zone_psi_lt_upper (n : Nat) {x I0 I1 I2 : F} (hx : 0 < x) (hzone : x ≤ 1 / 4) (hI0 : 0 < I0) (hI1 : 0 < I1)
+    (hI2 : 0 < I2) (hub0 : (1 - besselQ n x) * I0 ≤ besselTerm n 0 x)
+    (hub2 : (1 - besselQ (n + 2) x) * I2 ≤ besselTerm (n + 2) 0 x) (hlb1 : besselTerm (n + 1) 0 x < I1)
+    (hrec : I0 - I2 = (2 * nc (n + 1) / x) * I1) : I0 * I2 < I1 ^ 2 ∧ besselPsi x (I1 / I0) < 2 * nc n + 2
+theorem lower_touch_deriv_pos (n : Nat) {c r r' psi' : F} (hc : 0 < c) (hr : 0 < r)
+    (hric : r' = riccatiQ n c r) (hpsi' : psi' = (r⁻¹ - r) - c * (r⁻¹ ^ 2 + 1) * r')
+    (htouch : besselPsi c r = 2 * nc n + 1) : r' = 0 ∧ psi' = (2 * nc n + 1) / c ∧ 0 < psi'
+theorem upper_touch_deriv_neg (n : Nat) {c r r' psi' : F} (hc : 0 < c) (hr : 0 < r)
+    (hric : r' = riccatiQ n c r) (hpsi' : psi' = (r⁻¹ - r) - c * (r⁻¹ ^ 2 + 1) * r')
+    (htouch : besselPsi c r = 2 * nc n + 2) : r' = r / c ∧ psi' = -(2 * r) ∧ psi' < 0
+theorem large_x_touch_deriv_neg (n : Nat) {c r r' psi' : F} (hc : 2 * nc n + 2 ≤ c) (hr : 0 < r)
+    (hric : r' = riccatiQ n c r) (hpsi' : psi' = (r⁻¹ - r) - c * (r⁻¹ ^ 2 + 1) * r')
+    (htouch : besselPsi c r = 2 * nc n + 1 + (2 * nc n + 2) / c) :
+    r' = (2 * nc n + 2) * r / c ^ 2 ∧ psi' - (-(2 * nc n + 2) / c ^ 2) < 0
+theorem lower_barrier_global {psi : F → F} {delta L : F} (hdelta : 0 < delta)
+    (hzone : ∀ x, 0 < x → x ≤ delta → L < psi x)
+    (hfirst : ∀ x1, delta < x1 → psi x1 ≤ L → ∃ c, delta < c ∧ c ≤ x1 ∧ psi c = L ∧ (∀ y, delta < y → y < c → L < psi y))
+    (hup : ∀ c, 0 < c → psi c = L → ∃ eps, 0 < eps ∧ (∀ y, c - eps < y → y < c → psi y < L)) :
+    ∀ x, 0 < x → L < psi x
+theorem upper_barrier_global {psi : F → F} {delta U : F} (hdelta : 0 < delta)
+    (hzone : ∀ x, 0 < x → x ≤ delta → psi x < U)
+    (hfirst : ∀ x1, delta < x1 → U ≤ psi x1 → ∃ c, delta < c ∧ c ≤ x1 ∧ psi c = U ∧ (∀ y, delta < y → y < c → psi y < U))
+    (hdown : ∀ c, 0 < c → psi c = U → ∃ eps, 0 < eps ∧ (∀ y, c - eps < y → y < c → U < psi y)) :
+    ∀ x, 0 < x → psi x < U
+theorem turan_inequality_of_psi_lt (n : Nat) {x I0 I1 I2 : F} (hx : 0 < x) (h0 : 0 < I0) (h1 : 0 < I1)
+    (hrec : I0 - I2 = (2 * nc (n + 1) / x) * I1) (hpsi : besselPsi x (I1 / I0) < 2 * nc n + 2) :
+    I2 / I1 < I1 / I0 ∧ I0 * I2 < I1 ^ 2
+theorem unit_step_and_logderiv_of_psi_gt (n : Nat) {x I0 I1 I2 : F} (hx : 0 < x) (h0 : 0 < I0) (h1 : 0 < I1)
+    (hrec : I0 - I2 = (2 * nc (n + 1) / x) * I1) (hpsi : 2 * nc n + 1 < besselPsi x (I1 / I0)) :
+    I1 / I0 - I2 / I1 < 1 / x ∧ (I1 / I0 + nc n / x < I2 / I1 + nc (n + 1) / x)
+theorem amos_smallness_of_psi_gt (n : Nat) {x r : F} (hx : 0 < x) (hr : 0 < r)
+    (hpsi : 2 * nc n + 1 < besselPsi x r) : r < x / (2 * nc n + 1)
+theorem phi_monotonicity_of_psi_gt (m : Nat) (hm : 1 ≤ m) {x R0 R1 R2 : F} (hx : 0 < x) (hR0 : 0 < R0) (hR1 : 0 < R1)
+    (hrec0 : R0⁻¹ = R1 + 2 * nc m / x) (hrec2 : R2 = R1⁻¹ - 2 * nc (m + 1) / x) (hpsi : 2 * nc m + 1 < besselPsi x R1) :
     phiFunc (m + 1) R1 R2 - phiFunc m R0 R1 =
-      2 * ((R1 + R1⁻¹ - 3 / x) * (R1⁻¹ - R1 - (2 * nc m + 1) / x) +
-           (2 * nc m + 1) / x ^ 2) ∧
+      2 * ((R1 + R1⁻¹ - 3 / x) * (R1⁻¹ - R1 - (2 * nc m + 1) / x) + (2 * nc m + 1) / x ^ 2) ∧
     phiFunc m R0 R1 < phiFunc (m + 1) R1 R2
+theorem pythagorean_upper_witness_n1_x2 : (5:Int)^2 = (3:Int)^2 + (4:Int)^2 ∧ (2:Int)*(3+5) = 16 ∧ (2:Int)*2 - 1 = 3
+theorem pythagorean_lower_witness_n2_x4 : (5:Int)^2 = (3:Int)^2 + (4:Int)^2 ∧ (4:Int)*2 = 3 + 5 ∧ (2:Int)*4 - 2 = 6
 \end{lstlisting}
 
 \bibliographystyle{plain}

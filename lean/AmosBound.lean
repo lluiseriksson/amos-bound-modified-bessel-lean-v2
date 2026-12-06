@@ -821,6 +821,80 @@ theorem upper_touch_deriv_neg (n : Nat) {c r r' psi' : F}
   have hneg : psi' < 0 := by grind
   exact ⟨hr_eq, hp, hneg⟩
 
+/-- Theorem 21b (Large-x quantitative decay touch): For c >= 2n+2, if psi_n(c) = 2n+1 + (2n+2)/c,
+    then psi'_n(c) - (-(2n+2)/c^2) < 0, proving psi_n(x) < 2n+1 + (2n+2)/x for all x >= 2n+2. -/
+theorem large_x_touch_deriv_neg (n : Nat) {c r r' psi' : F}
+    (hc : 2 * nc n + 2 ≤ c) (hr : 0 < r)
+    (hric : r' = riccatiQ n c r)
+    (hpsi' : psi' = (r⁻¹ - r) - c * (r⁻¹ ^ 2 + 1) * r')
+    (htouch : besselPsi c r = 2 * nc n + 1 + (2 * nc n + 2) / c) :
+    r' = (2 * nc n + 2) * r / c ^ 2 ∧
+    psi' - (-(2 * nc n + 2) / c ^ 2) < 0 := by
+  have hn0 : (0 : F) ≤ nc n := nc_nonneg n
+  have h01 : (0 : F) < 1 := OrderedRing.zero_lt_one
+  have hc_pos : 0 < c := by grind
+  have hc2_pos : 0 < c ^ 2 := pow_pos_of_pos hc_pos 2
+  have hC_pos : (0 : F) < 2 * nc n + 2 := by grind
+  unfold riccatiQ at hric
+  unfold besselPsi at htouch
+  have hc2_inv : (c ^ 2)⁻¹ = (c⁻¹) ^ 2 := sq_inv_eq (ne_zero_of_pos hc_pos)
+  have h2n1_eq : (2 * nc n + 1) / c = (r⁻¹ - r) - (2 * nc n + 2) / c ^ 2 := by
+    clear hric hpsi' hc
+    rw [Field.div_eq_mul_inv (2 * nc n + 2) (c ^ 2), hc2_inv]
+    have hmul := congrArg (fun t => t * c⁻¹) htouch
+    grind
+  have hr_eq : r' = (2 * nc n + 2) * r / c ^ 2 := by
+    clear htouch hpsi' hc
+    rw [hric, h2n1_eq, Field.div_eq_mul_inv (2 * nc n + 2) (c ^ 2),
+        Field.div_eq_mul_inv ((2 * nc n + 2) * r) (c ^ 2), hc2_inv]
+    grind
+  have hsq_nn : 0 ≤ (r - 1) ^ 2 := by
+    cases Classical.em (0 ≤ r - 1) with
+    | inl h =>
+        have hm := OrderedRing.mul_le_mul_of_nonneg_left h h
+        grind
+    | inr h =>
+        have hneg : 0 ≤ 1 - r := by grind
+        have hm := OrderedRing.mul_le_mul_of_nonneg_left hneg hneg
+        grind
+  have hamgm : 2 ≤ r + r⁻¹ := by
+    have hm := OrderedRing.mul_le_mul_of_nonneg_right hsq_nn (by
+      have hi := inv_pos_of_pos hr; grind : (0 : F) ≤ r⁻¹)
+    have heq : (r - 1) ^ 2 * r⁻¹ = r + r⁻¹ - 2 := by
+      clear hric hpsi' htouch hc hr_eq h2n1_eq hsq_nn hm; grind
+    rw [heq] at hm; grind
+  have hdiff_eq : psi' - (-(2 * nc n + 2) / c ^ 2) =
+      (2 * nc n + 1) / c + 2 * (2 * nc n + 2) / c ^ 2 -
+      ((2 * nc n + 2) / c) * (r + r⁻¹) := by
+    have hrm : r⁻¹ - r = (2 * nc n + 1) / c + (2 * nc n + 2) / c ^ 2 := by
+      clear hric hpsi' htouch hc hsq_nn hamgm hr_eq; grind
+    rw [hpsi', hr_eq, hrm, Field.div_eq_mul_inv (-(2 * nc n + 2)) (c ^ 2),
+        Field.div_eq_mul_inv (2 * (2 * nc n + 2)) (c ^ 2),
+        Field.div_eq_mul_inv (2 * nc n + 2) (c ^ 2),
+        Field.div_eq_mul_inv ((2 * nc n + 2) * r) (c ^ 2), hc2_inv]
+    clear hric hpsi' htouch hc hsq_nn hamgm hr_eq h2n1_eq hrm hc2_inv
+    grind
+  have hCc_pos : 0 < (2 * nc n + 2) / c := div_pos_of_pos hC_pos hc_pos
+  have hmul_amgm : ((2 * nc n + 2) / c) * 2 ≤ ((2 * nc n + 2) / c) * (r + r⁻¹) :=
+    OrderedRing.mul_le_mul_of_nonneg_left hamgm (by grind)
+  have h2n3_pos : (0 : F) < 2 * nc n + 3 := by grind
+  have hprod_ge : (2 * nc n + 3) * (2 * nc n + 2) ≤ (2 * nc n + 3) * c :=
+    OrderedRing.mul_le_mul_of_nonneg_left hc (by grind)
+  have hquad : (2 : F) * (2 * nc n + 2) < (2 * nc n + 3) * (2 * nc n + 2) :=
+    mul_lt_mul_pos_right hC_pos (by clear hric hpsi' htouch hr_eq h2n1_eq hdiff_eq; grind : (2 : F) < 2 * nc n + 3)
+  have hnum_neg : 2 * (2 * nc n + 2) - (2 * nc n + 3) * c < 0 := by
+    clear hric hpsi' htouch hr_eq h2n1_eq hdiff_eq; grind
+  have hdiv_neg : (2 * (2 * nc n + 2) - (2 * nc n + 3) * c) * (c ^ 2)⁻¹ < 0 := by
+    have hpos := mul_pos_of_pos (by clear hric hpsi' htouch hr_eq h2n1_eq hdiff_eq; grind : 0 < (2 * nc n + 3) * c - 2 * (2 * nc n + 2))
+      (inv_pos_of_pos hc2_pos)
+    clear hric hpsi' htouch hr_eq h2n1_eq hdiff_eq; grind
+  have hsimp : (2 * nc n + 1) / c + 2 * (2 * nc n + 2) / c ^ 2 - ((2 * nc n + 2) / c) * 2 =
+      (2 * (2 * nc n + 2) - (2 * nc n + 3) * c) * (c ^ 2)⁻¹ := by
+    rw [Field.div_eq_mul_inv (2 * (2 * nc n + 2)) (c ^ 2), hc2_inv]
+    clear hric hpsi' htouch hr_eq h2n1_eq hdiff_eq hc2_inv hsq_nn hamgm hmul_amgm hprod_ge hquad hnum_neg hdiv_neg
+    grind
+  exact ⟨hr_eq, by clear hric hpsi' htouch hr_eq h2n1_eq hc2_inv hsq_nn hamgm hprod_ge hquad hnum_neg; grind⟩
+
 /-- Theorem 22 (Global Lower Barrier Closure): Zone + first-crossing + upward touch => psi(x) > L for all x > 0. -/
 theorem lower_barrier_global {psi : F → F} {delta L : F}
     (hdelta : 0 < delta)

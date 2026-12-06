@@ -149,6 +149,27 @@ def verify_symbolic_identities() -> dict[str, str]:
                 f"Turan Cauchy coefficient mismatch at n={ord_n}, m={mm}"
             )
 
+    # 9. Exact large-x Riccati asymptotic expansion coefficients for all n >= 0
+    eps = sp.Symbol("eps", positive=True)  # eps = 1/x
+    b2, b3 = sp.symbols("b2 b3")
+    a_sym = n + sp.Rational(1, 2)
+    rho_ser = 1 - a_sym * eps + b2 * eps**2 + b3 * eps**3
+    # d/dx rho = -eps^2 * d/deps rho
+    ric_res = sp.series(
+        -eps**2 * sp.diff(rho_ser, eps) - (1 - 2 * a_sym * eps * rho_ser - rho_ser**2),
+        eps,
+        0,
+        4,
+    ).removeO()
+    sol_b2 = sp.solve(sp.Poly(ric_res, eps).nth(2), b2)[0]
+    assert sp.simplify(sol_b2 - (n**2 - sp.Rational(1, 4)) / 2) == 0, "Large-x rho_n coeff failed"
+    rho_asymp = 1 - a_sym * eps + sol_b2 * eps**2
+    psi_asymp = sp.series((1 / rho_asymp - rho_asymp) / eps, eps, 0, 2).removeO()
+    assert sp.simplify(psi_asymp - (2 * n + 1 + (2 * n + 1) * eps / 2)) == 0, "Large-x psi_n coeff failed"
+    B_asymp = sp.series(1 / (a_sym * eps + sp.sqrt(1 + a_sym**2 * eps**2)), eps, 0, 3).removeO()
+    gap_asymp = sp.series(B_asymp - rho_asymp, eps, 0, 3).removeO()
+    assert sp.simplify(gap_asymp - (2 * n + 1) * eps**2 / 4) == 0, "Large-x B_n - rho_n coeff failed"
+
     return {
         "riccati_ode": "verified_exact_zero",
         "upper_and_lower_calibrations": "verified_exact_zero",
@@ -158,6 +179,7 @@ def verify_symbolic_identities() -> dict[str, str]:
         "phi_monotonicity_factorization": "verified_exact_zero",
         "partial_sum_recurrence_and_derivatives": "verified_30_pairs_exact_zero",
         "turan_cauchy_product_coefficients": "verified_63_pairs_strictly_positive",
+        "large_x_riccati_asymptotics": "verified_exact_zero",
     }
 
 
@@ -239,6 +261,12 @@ def verify_rational_grid() -> dict:
             slack_hi = upper_barrier - psi_hi
             assert slack_lo > 0, f"Lower psi barrier failed at n={n}, x={x}"
             assert slack_hi > 0, f"Upper psi barrier failed at n={n}, x={x}"
+
+            # 1b. Quantitative large-x decay barrier: for x >= 2n+2, psi_n(x) < 2n+1 + (2n+2)/x
+            if x >= Fraction(2 * n + 2, 1):
+                assert psi_hi < lower_barrier + Fraction(2 * n + 2, 1) / x, (
+                    f"Large-x decay barrier failed at n={n}, x={x}"
+                )
 
             # Also verify radical squared inequalities directly without sqrt:
             # rho < x/(a+s) <=> (x/rho - a)^2 > a^2 + x^2 (with x/rho > a)

@@ -9,7 +9,8 @@
     "dual_touch_derivative_collapses": "verified_exact_zero",
     "phi_monotonicity_factorization": "verified_exact_zero",
     "partial_sum_recurrence_and_derivatives": "verified_30_pairs_exact_zero",
-    "turan_cauchy_product_coefficients": "verified_63_pairs_strictly_positive"
+    "turan_cauchy_product_coefficients": "verified_63_pairs_strictly_positive",
+    "large_x_riccati_asymptotics": "verified_exact_zero"
   },
   "rational_grid_certification": {
     "grid_points": 120,

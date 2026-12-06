@@ -21,6 +21,7 @@ import AmosBound
 #print axioms AmosBound.zone_psi_lt_upper
 #print axioms AmosBound.lower_touch_deriv_pos
 #print axioms AmosBound.upper_touch_deriv_neg
+#print axioms AmosBound.large_x_touch_deriv_neg
 #print axioms AmosBound.lower_barrier_global
 #print axioms AmosBound.upper_barrier_global
 #print axioms AmosBound.turan_inequality_of_psi_lt

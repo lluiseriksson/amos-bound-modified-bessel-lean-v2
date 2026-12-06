@@ -19,7 +19,7 @@ def test_ast_zero_float_purity() -> None:
 
 def test_symbolic_identities() -> None:
     res = exact_verify.verify_symbolic_identities()
-    assert len(res) == 8
+    assert len(res) == 9
     for key, val in res.items():
         assert val.startswith("verified_"), f"{key}: {val}"
 
