@@ -1,0 +1,750 @@
+--- Page 1 ---
+A Machine-Checked Proof of the Two-Sided Amos
+Bounds and Unconditional Consumers for Modified
+Bessel Function Ratios
+Lluis Eriksson∗
+December 6, 2026
+Abstract
+For every integer order n ∈ N and every real x > 0, let In(x) = ∑∞ k=0 (x/2)n+2k k!(n+k)! be
+the modified Bessel function of the first kind, let ρn(x) := In+1(x)/In(x), and introduce
+the transformed barrier variable ψn(x) := x(ρn(x)−1 −ρn(x)). We present a completely
+self-contained proof and standalone zero-Mathlib Lean 4.36.0 formalization of the two-sided
+Amos sandwich
+Ln(x) := x n + 1 + √ (n + 1)2 + x2 < ρn(x) < x n + 1 2 + √ (n + 1 2 )2 + x2 =: Bn(x),
+together with the equivalent invariant-strip characterization 2n + 1 <ψn(x) < 2n + 2 for
+all n ∈ N and x > 0. Starting directly from the power series with no external analytic
+hypotheses, we derive absolute convergence, positivity, the exact three-term recurrence at
+ordern+1 ≥ 1, termwise differentiation, and the Riccati equation ρ′ n = 1− 2n+1 x ρn −ρ2 n. Our
+proof-engineering contribution is a dual ψ-barrier argument that eliminates differentiation
+of both radicals Bn and Ln: every touch of the lower barrier ψn(c) = 2n + 1 forces ρ′ n(c) = 0
+and ψ′ n(c) = (2n + 1)/c> 0, while every touch of the upper barrier ψn(c) = 2n + 2 forces
+ρ′ n(c) = ρn(c)/c and ψ′ n(c) = −2ρn(c) < 0. Both barriers are initialized uniformly in n
+on the single small-argument zone 0 <x≤ 1/4 via product-form geometric tail estimates.
+Combined with the exact identity ψn(x) = 2(n + 1) −x(ρn(x) −ρn+1(x)), the strip
+2n+1 <ψn(x) < 2n+2 simultaneously yields four unconditional consumer theorems: (i) the
+strict Turán inequality In+1(x)2 > In(x)In+2(x), (ii) the two-sided unit-step inequality
+0 < ρn(x) −ρn+1(x) < 1/x, (iii) strict order-monotonicity of logarithmic derivatives
+(log In)′(x) < (log In+1)′(x), and (iv) for all m≥ 1, the weighted Turán monotonicity step
+φm(x) < φm+1(x) with φm :=
+(
+(m− 1)/ρ2 m−1 + (m + 1)ρ2 m ) /m. All 29 core structural,
+series-term, partial-sum, uniform-zone, barrier-closure, and consumer theorems are machine-
+checked in standalone zero-Mathlib Lean 4.36.0 (0 sorry, 0 warnings, 0 native_decide,
+0 custom axioms), independently cross-checked by an AST-audited zero-float SymPy and
+120-point exact rational-interval suite. Scope is explicitly restricted to integer orders n∈ N
+over the power-series definition; the real-analytic limit passage and compactness infimum
+are proved in full in prose and abstracted as explicit hypotheses in the zero-Mathlib Lean
+kernel.
+Keywords: Mathematical Physics, modified Bessel functions, Amos bound, Turán inequality,
+Riccati differential equation, Lean 4, formal verification.
+∗Independent Researcher, Östersund, Sweden. E-mail: editor@airr.science. Canonical AIRR.SCIENCE
+record: https://airr.science/papers/ARR-2026-17K7KRR6NH9ZVAEJ/ (version v2). Public MIT code and
+formal verification repository: https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2
+(tag v1.0.0). AI assistance disclosure: directed and mathematically verified by the author, with AI assistance
+(GoogleAntigravity)inLean4.36.0formalization, zero-floatSymPyverification, figure generation, andmanuscript
+preparation.
+1
+AIRR.SCIENCE  ·  ARR-2026-17K7KRR6NH9ZVAEJ v2  [Mathematical Physics]  6 Dec 2026
+
+--- Page 2 ---
+1 Introduction
+Ratios of consecutive modified Bessel functions of the first kind, ρν(x) = Iν+1(x)/Iν(x) for
+x> 0, play a central role in statistical inference for directional distributions, probability, and
+character expansions of two-dimensional lattice gauge theory [11, 7, 6, 8]. In his foundational
+1974 study, Amos [1] established the sharp algebraic two-sided sandwich
+Lν(x) := x ν + 1 + √ (ν + 1)2 + x2 <ρν(x) < x ν + 1 2 + √ (ν + 1 2 )2 + x2 =: Bν(x) (1)
+for all x> 0 and ν ≥ 0, building on the Turán-type theory of Thiruvenkatachar and Nanjundiah
+[14] and subsequently sharpened and generalized into systematic families by Baricz [2], Segura
+[13], Hornik and Grün [9, 10], and Ruiz-Antolín and Segura [12]. In particular, Ruiz-Antolín
+and Segura [12] systematically exploit the qualitative theory of the Riccati differential equation
+satisfied by ρν to derive sharp algebraic ratio bounds. We claim no mathematical novelty
+for the classical inequalities (1), for the Turán inequality I 2 n+1 > InIn+2, or for the Riccati
+methodology.
+In our earlier companion study [5], the consequence calculus of the upper Amos bound—
+spanning the unit-step inequality [7], strict order-monotonicity of (log In)′, and the weighted
+Turán monotonicity step φm <φm+1 arising in a lattice-gauge surface expansion [6, 8]—was
+consolidated under a single explicit hypothesis asserting ρn(x) < Bn(x). The present v2
+manuscript completely discharges that hypothesis from the power-series definition of In for
+every integer order n∈ N and every x> 0, while substantially expanding and strengthening v1
+in five respects:
+1. Dual ψ-barrier unification. Introducing ψn(x) := x(ρn(x)−1 −ρn(x)), we show that
+the exact same barrier variable captures both the upper Amos bound (ψn > 2n + 1 ⇐⇒
+ρn < Bn) and the lower Amos bound (ψn < 2n + 2 ⇐⇒ ρn > Ln), without ever
+differentiating either square root Bn or Ln. At any lower touch ψn(c) = 2n + 1, the
+Riccati quadratic vanishes so ρ′ n(c) = 0 and ψ′ n(c) = (2n + 1)/c> 0; at any upper touch
+ψn(c) = 2n + 2, ρ′ n(c) = ρn(c)/c and ψ′ n(c) = −2ρn(c) < 0.
+2. Self-contained analytic foundations. All series prerequisites (entire convergence,
+positivity, the exact three-term recurrence stated unambiguously at order n + 1 ≥ 1,
+both upward and downward termwise derivative identities, and explicit verification of
+qn,qn+1,qn+2 < 1 on 0 <x≤ 1/4) are proved directly from the power series in Section 2,
+removing all dependence on external companion statements.
+3. Self-contained proofs of all four consumer theorems. All four downstream
+consequences—the strict Turán inequality I 2 n+1 > InIn+2, the two-sided unit-step in-
+equality 0 <ρn −ρn+1 < 1/x, strict order-monotonicity (log In)′< (log In+1)′, and the
+explicit weighted Turán functional monotonicity φm <φm+1 for all m≥ 1—are stated
+in full mathematical detail and proved unconditionally in Section 5.
+4. Standalone zero-Mathlib Lean 4.36.0 formalization with verbatim signa-
+tures. Replacing the release-candidate Mathlib pin of v1, we provide a completely
+standalone zero-Mathlib Lean 4.36.0 development [3] (lean/AmosBound.lean and
+lean/AuditAxioms.lean) compiling cleanly with -DwarningAsError=true, 0 sorry, 0
+warnings, 0 native_decide, and 0 custom axioms across 29 audited theorems, with
+verbatim theorem signatures printed directly in Appendix A.
+5. AST-audited zero-float exact verification. An independent Python/SymPy verifier
+(src/exact_verify.py), audited by AST (src/ast_zero_float_audit.py) to contain
+2
+
+--- Page 3 ---
+zero floating-point literals or numeric imports, checks all 8 symbolic identity suites
+(including 30 finite partial-sum pairs and 63 Thiruvenkatachar–Nanjundiah Cauchy-
+product coefficients) and certifies the two-sided Amos sandwich and all four consumers
+by exact rational interval arithmetic (fractions.Fraction) across 120 rational (n,x)
+grid points.
+2 Self-Contained Power-Series Foundations
+Throughout this manuscript, n∈ N = {0, 1, 2,...} denotes a non-negative integer order and
+x> 0 a strictly positive real argument.
+Definition 2.1 (Modified Bessel power series and ratios). For n,k∈ N and x∈ R, define the
+k-th power-series term, the N-th partial sum, and the geometric domination ratio by
+tn,k(x) := (x/2)n+2k k! (n + k)! , Sn,N (x) := N∑ k=0 tn,k(x), qn(x) := (x/2)2 n + 1 = x2 4(n + 1) . (2)
+We define In(x) := ∑∞ k=0 tn,k(x), and for x > 0 we define the consecutive ratio ρn(x) :=
+In+1(x)/In(x) and the transformed barrier variable
+ψn(x) := x
+( 1
+ρn(x) −ρn(x)
+)
+= x
+( In(x)
+In+1(x) − In+1(x) In(x) ) . (3)
+Lemma 2.2 (Exact term identities and uniform geometric domination). For every n,k∈ N
+and every real x> 0:
+(i) Positivity: tn,k(x) > 0.
+(ii) Consecutive term ratio:
+tn,k+1(x) = tn,k(x) (x/2)2 (k + 1)(n + k + 1) .
+(iii) Uniform geometric domination: tn,k(x) ≤tn,0(x) qn(x)k.
+(iv) Leading-term identities:
+2(n + 1) tn+1,0(x) = xtn,0(x), (n + 2) tn,0(x) tn+2,0(x) = (n + 1) tn+1,0(x)2.
+(v) Exact finite partial-sum recurrence: for every N ∈ N,
+Sn,N +1(x) −Sn+2,N (x) = 2(n + 1) x Sn+1,N +1(x). (4)
+(vi) Exact finite partial-sum derivatives: for every N ∈ N,
+S′ n+1,N (x) = Sn,N (x) − n + 1 x Sn+1,N (x), (5)
+S′ n,N +1(x) = Sn+1,N (x) + n xSn,N +1(x). (6)
+Proof. Part (i) holds since x/2 > 0 and k!(n + k)! ≥ 1. Part (ii) follows directly from
+(k + 1)! = (k + 1)k! and (n + k + 1)! = (n + k + 1)(n + k)!. Part (iii) follows from (ii) by induction
+on k, because (k + 1)(n + k + 1) ≥ 1 · (n + 1) = n + 1 for all k≥ 0, whence (x/2)2 (k+1)(n+k+1) ≤qn(x).
+3
+
+--- Page 4 ---
+For (iv), 2(n + 1)tn+1,0(x) = 2(n + 1) (x/2)n+1 (n+1)! = x (x/2)n n! = xtn,0(x); multiplying this identity at
+index n by the same identity at index n + 1 cancels x and gives (n + 2)tn,0tn+2,0 = (n + 1)t2 n+1,0.
+For (v), observe that for every k∈ N,
+tn,k+1(x) −tn+2,k(x) = (x/2)n+2k+2 k!(n + k + 1)! ( 1 k + 1 − 1 n + k + 2 )
+= (x/2)n+2k+2
+k!(n + k + 1)! · n + 1 (k + 1)(n + k + 2) = 2(n + 1) x tn+1,k+1(x).
+Summing over k = 0,...,N and adding the leading identity tn,0(x) = 2(n+1) x tn+1,0(x) yields
+(4) with zero boundary remainder.
+For (vi), differentiating tm,k(x) termwise gives t′ m,k(x) = m+2k x tm,k(x). At m = n + 1,
+n + 1 + 2k
+x tn+1,k(x) + n + 1 x tn+1,k(x) = 2(n + k + 1) x (x/2)n+2k+1 k!(n + k + 1)! = tn,k(x),
+and summing k = 0,...,N gives (5). Similarly, at m = n and index k + 1 ≥ 1,
+n + 2(k + 1)
+x tn,k+1(x) − n xtn,k+1(x) = 2(k + 1) x (x/2)n+2k+2 (k + 1)!(n + k + 1)! = tn+1,k(x);
+summing over k = 0,...,N and adding the k = 0 term t′ n,0(x) = n xtn,0(x) yields (6). (All six
+parts are machine-checked in Lean 4.36.0 as Theorems 1–10 of AmosBound.lean.)
+Proposition 2.3 (Analytic properties of In on (0,∞)). For every n∈ N:
+(i) The power series In(x) = ∑∞ k=0 tn,k(x) has infinite radius of convergence, hence defines
+an entire real-analytic function on R, with In(x) >tn,0(x) > 0 for all x> 0.
+(ii) Whenever x> 0 satisfies qn(x) < 1, the series satisfies the product-form upper bound
+(
+1 −qn(x)
+)
+In(x) ≤ tn,0(x). (7)
+(iii) For all x> 0, In satisfies the exact three-term recurrence at order n + 1 ≥ 1,
+In(x) −In+2(x) = 2(n + 1) x In+1(x), (8)
+and the exact derivative identities
+I′ n(x) = In+1(x) + n xIn(x), I′ n+1(x) = In(x) − n + 1 x In+1(x) (9)
+(in particular, I′ 0(x) = I1(x) for n = 0, with no n = 0 edge-case ambiguity).
+(iv) For all x> 0, the ratio ρn(x) = In+1(x)/In(x) > 0 and the transformed variable ψn(x)
+are C∞ on (0,∞) and satisfy the Riccati differential equation
+ρ′ n(x) = Qn,x ( ρn(x) ) , Qn,x(y) := 1 − 2n + 1 x y−y2, (10)
+together with the exact shift identity
+ψn(x) = 2(n + 1) −x
+(
+ρn(x) −ρn+1(x)
+)
+. (11)
+4
+
+--- Page 5 ---
+Proof. For (i), by Lemma 2.2(ii), the consecutive term ratio |tn,k+1(x)/tn,k(x)| = (x/2)2/((k +
+1)(n + k + 1)) → 0 as k→∞ for every fixed x∈ R. Hence In has infinite radius of convergence
+and is differentiable term-by-term on all of R. For x> 0, every term is positive by Lemma 2.2(i),
+so In(x) ≥tn,0(x) + tn,1(x) >tn,0(x) > 0.
+For (ii), when 0 <qn(x) < 1, Lemma 2.2(iii) and absolute convergence of the geometric
+series ∑∞ k=0 qn(x)k = (1 − qn(x))−1 yield In(x) = ∑∞ k=0 tn,k(x) ≤ tn,0(x) ∑∞ k=0 qn(x)k =
+tn,0(x)/(1 −qn(x)), which rearranges to (7) because 1 −qn(x) > 0.
+For (iii), passing N →∞ in the exact finite identities (4), (5), and (6) of Lemma 2.2
+(justified by uniform convergence of Sm,N and S′ m,N on compact subsets of (0,∞)) yields (8)
+and (9). Notice that (8) is indexed directly at order n + 1 ≥ 1 for every n∈ N, so I−1 is never
+invoked.
+For (iv), since In(x) > 0 and In+1(x) > 0 are C∞ on (0,∞), the quotient rule combined
+with (9) gives
+ρ′ n(x) = I′ n+1In −In+1I′ n I 2n = ( In − n+1 x In+1 ) In −In+1 ( In+1 + n xIn ) I 2n
+= 1 − 2n + 1 x ρn(x) −ρn(x)2,
+establishing (10). Finally, dividing (8) by In+1(x) > 0 gives ρn(x)−1 = 2(n+1) x + ρn+1(x);
+subtracting ρn(x) and multiplying by x yields (11).
+3 Main Results
+Theorem 3.1 (Two-sided Amos bounds and invariant ψ-strip). For every integer n∈ N and
+every real x> 0,
+2n + 1 < ψn(x) < 2n + 2, (12)
+and equivalently
+Ln(x) := x n + 1 + √ (n + 1)2 + x2 < ρn(x) < x n + 1 2 + √ (n + 1 2 )2 + x2 =: Bn(x). (13)
+Moreover, the strip (2n + 1, 2n + 2) is asymptotically tight at both endpoints: limx→0+ ψn(x) =
+2n + 2 with ψn(x) = 2n + 2 − x2 2(n+1)(n+2) + O(x4), and limx→∞ψn(x) = 2n + 1.
+Theorem 3.2 (Four unconditional consumer theorems). For every integer n∈ N and every
+real x> 0, without any external analytic hypothesis:
+(i) Strict Turán inequality:
+ρn+1(x) <ρn(x) and In+1(x)2 −In(x) In+2(x) > 0.
+(ii) Two-sided unit-step inequality:
+0 < ρn(x) −ρn+1(x) < 1 x.
+(iii) Strict order-monotonicity of logarithmic derivatives:
+(
+log In
+)′(x) = ρn(x) + n x < ρn+1(x) + n + 1 x = ( log In+1 )′(x).
+5
+
+--- Page 6 ---
+(iv) Weighted Turán / φ-monotonicity step: for every integer m≥ 1 and every x> 0,
+defining
+φm(x) := (m− 1)/ρm−1(x)2 + (m + 1) ρm(x)2 m , (14)
+one has the exact factorization
+φm+1(x) −φm(x) = 2
+[(
+ρm + 1 ρm − 3 x )( 1 ρm −ρm − 2m + 1 x ) + 2m + 1 x2 ] > 0, (15)
+and therefore φm(x) <φm+1(x).
+4 Proof of Theorem 3.1: Calibration, Uniform Zone, and Dual
+ψ-Barrier
+4.1 Calibration and Algebraic Equivalence
+Lemma 4.1 (Calibration and antitonicity equivalence). Let a,x> 0, let s =
+√
+a2 + x2 > 0,
+and set U (a,x) := x/(a + s). Then U (a,x) > 0, U (a,x) = (s−a)/x, and
+1
+U (a,x) −U (a,x) = 2a x . (16)
+In particular:
+(i) Setting a = n + 1 2 gives Bn(x) = U (n + 1 2 ,x), B−1 n −Bn = (2n + 1)/x, Qn,x(Bn(x)) = 0,
+and Qn,x(y) > 0 for all 0 ≤y <Bn(x).
+(ii) Setting a = n + 1 gives Ln(x) = U (n + 1,x) and L−1 n −Ln = (2n + 2)/x.
+(iii) For any r> 0,
+2n + 1 <ψn(x) ⇐⇒ ρn(x) <Bn(x), ψn(x) < 2n + 2 ⇐⇒ Ln(x) <ρn(x). (17)
+Proof. Since (s + a)(s − a) = s2 − a2 = x2, we have U = x/(a + s) = (s − a)/x and
+U−1 −U = (a + s)/x− (s−a)/x = 2a/x. Multiplying B−1 n −Bn = (2n + 1)/x by Bn > 0
+gives Qn,x(Bn) = 1 − 2n+1 x Bn−B2 n = 0, and for 0 ≤y <Bn the identity Qn,x(y) −Qn,x(Bn) =
+(Bn −y)
+( 2n+1
+x + y + Bn
+)
+> 0 yields Qn,x(y) > 0. For (iii), the purely algebraic factorization
+(
+(r−1 −r) − (U−1 −U ) ) rU = (U −r)(1 + rU )
+shows, since rU > 0 and 1 + rU > 0, that r−1 −r > U−1 −U ⇐⇒ r < U and r−1 −r <
+U−1 −U ⇐⇒ U < r. Multiplying by x > 0 and instantiating U = Bn and U = Ln proves
+(17). (Machine-checked as Theorems 11–15 in AmosBound.lean.)
+4.2 Uniform Small-Argument Zone: 0 <x≤ 1/4
+We now establish both inequalities 2n + 1 <ψn(x) < 2n + 2 uniformly in n∈ N on the single
+zone 0 <x≤ 1/4.
+Lemma 4.2 (Uniform zone bounds). For every n∈ N and every x∈ (0, 1/4]:
+(i) Explicit geometric ratios:
+qn(x) ≤ 1 64 < 1, qn+1(x) ≤ 1 128 < 1, qn+2(x) ≤ 1 192 < 1,
+2(n + 1) qn+1(x) ≤ x2 2 .
+6
+
+--- Page 7 ---
+(ii) Lower strip bound: ψn(x) > 2n + 1.
+(iii) Upper strip bound and zone Turán inequality: In(x) In+2(x) < In+1(x)2 and
+ψn(x) < 2n + 2.
+Proof. For (i), since 0 <x≤ 1/4 we have (x/2)2 ≤ 1/64, while n + 1 ≥ 1, n + 2 ≥ 2, n + 3 ≥ 3;
+hence qn ≤ 1/64, qn+1 ≤ 1/128, and qn+2 ≤ 1/192. In particular qn,qn+1,qn+2 < 1, so
+Proposition 2.3(ii) applies cleanly at all three orders n,n + 1,n + 2. Moreover,
+2(n + 1) qn+1(x) = n + 1 n + 2 · x2 2 ≤ x2 2 ,
+where the factor (n + 1)/(n + 2) ≤ 1 eliminates the n-dependence.
+For (ii), using x2 ≤ 1/16 and 2(n + 1)qn+1 ≤x2/2 gives x2 + 2(n + 1)qn+1 ≤ 3 2 x2 ≤ 3 32 < 1,
+whence
+2n + 1 + x2 ≤ 2(n + 1) ( 1 −qn+1(x) ) .
+Chaining this coefficient inequality with (7) at order n + 1, the leading-term identity 2(n +
+1)tn+1,0 = xtn,0 (Lemma 2.2(iv)), and the strict lower bound tn,0(x) <In(x) (Proposition 2.3(i))
+yields
+(2n + 1 + x2) In+1(x) ≤ 2(n + 1) ( 1 −qn+1(x) ) In+1(x)
+≤ 2(n + 1) tn+1,0(x) = xtn,0(x) <xIn(x). (18)
+Since 2n+1+x2 ≥ 1, (18) also implies In+1(x) <xIn(x), hence xI 2 n+1 <x2In+1In. Multiplying
+(18) by In > 0 gives
+(2n + 1) In+1In + xI 2 n+1 < (2n + 1) In+1In + x2In+1In < xI 2 n.
+Dividing by In+1In > 0 yields 2n + 1 + xρn <x/ρn, i.e., ψn(x) > 2n + 1.
+For (iii), note that (n + 2)/(n + 1) ≤ 2 and (n + 2)/(n + 3) ≤ 1, so
+(n + 2)
+(
+qn(x) + qn+2(x)
+)
+= n + 2 n + 1 · x2 4 + n + 2 n + 3 · x2 4 ≤ x2 2 + x2 4 = 3 4 x2 ≤ 3 64 < 1.
+Since qn(x) qn+2(x) > 0, it follows that
+(n+2)
+(
+1−qn(x)
+)(
+1−qn+2(x)
+)
+= (n+2)−(n+2)
+(
+qn+qn+2
+)
++(n+2)qnqn+2 > (n+2)−1 = n+1.
+Applying (7) at orders n and n + 2, Lemma 2.2(iv), and tn+1,0(x) <In+1(x) gives
+(n + 1) InIn+2 < (n + 2)
+(
+1 −qn
+)(
+1 −qn+2
+)
+InIn+2
+≤ (n + 2) tn,0 tn+2,0 = (n + 1) t2 n+1,0 < (n + 1) I 2 n+1.
+Dividing by n + 1 > 0 gives In(x)In+2(x) < In+1(x)2, hence ρn(x) −ρn+1(x) > 0. By the
+exact shift identity (11), ψn(x) = 2(n + 1) −x(ρn −ρn+1) < 2n + 2. (Machine-checked as
+Theorems 17–19 in AmosBound.lean.)
+4.3 The Dual ψ-Barrier Argument
+The structural simplification at the heart of our proof is that both barriers live in the single
+rational-in-ρn variable ψn(x) = x(ρn(x)−1 −ρn(x)), so neither radical Bn nor Ln is ever
+differentiated.
+Lemma 4.3 (Dual touch derivative collapses). For every n∈ N and every c> 0:
+7
+
+--- Page 8 ---
+(i) Lower barrier touch: if ψn(c) = 2n + 1, then ρ′ n(c) = 0 and
+ψ′ n(c) = 2n + 1 c > 0.
+(ii) Upper barrier touch: if ψn(c) = 2n + 2, then ρ′ n(c) = ρn(c)/c and
+ψ′ n(c) = −2ρn(c) < 0.
+Proof. Differentiating ψn(x) = x(ρn(x)−1 −ρn(x)) by the product and chain rules gives
+ψ′ n(x) =
+( 1
+ρn(x) −ρn(x)
+)
+−x
+( 1
+ρn(x)2 + 1
+)
+ρ′ n(x). (19)
+Case (i): Suppose ψn(c) = 2n + 1, so 2n+1 c = 1 ρn(c) −ρn(c). Substituting into the Riccati
+equation (10) annihilates it identically:
+ρ′ n(c) = 1 −
+( 1
+ρn(c) −ρn(c)
+)
+ρn(c) −ρn(c)2 = 1 − 1 + ρn(c)2 −ρn(c)2 = 0.
+Hence (19) collapses to ψ′ n(c) = ρn(c)−1 −ρn(c) = (2n + 1)/c> 0.
+Case (ii): Suppose ψn(c) = 2n + 2, so 2n+1 c = 1 ρn(c) −ρn(c) − 1 c. Substituting into (10) gives
+ρ′ n(c) = 1 −
+( 1
+ρn(c) −ρn(c) − 1 c ) ρn(c) −ρn(c)2 = ρn(c) c .
+Substituting ρ′ n(c) = ρn(c)/c into (19) collapses the derivative to
+ψ′ n(c) =
+( 1
+ρn(c) −ρn(c)
+)
+−c
+( 1
+ρn(c)2 + 1
+)ρn(c)
+c
+=
+( 1
+ρn(c) −ρn(c)
+)
+−
+( 1
+ρn(c) + ρn(c)
+)
+= −2ρn(c) < 0.
+(Machine-checked as Theorems 20–21 in AmosBound.lean.)
+Proof of Theorem 3.1. Fix n ∈ N. We prove ψn(x) > 2n + 1 for all x > 0 by first-crossing
+contradiction. Suppose ψn(x1) ≤ 2n + 1 for some x1 > 0. By Lemma 4.2(ii), x1 > 1/4.
+Consider S− := {y ∈ [1/4,x1] : ψn(y) ≤ 2n + 1}. Because ψn is continuous on [1/4,x1]
+(Proposition 2.3(iv)), S− is nonempty (x1 ∈ S−) and compact, so c := inf S− ∈ S−. Since
+ψn(1/4) > 2n + 1, we have c > 1/4 and ψn(y) > 2n + 1 for all y ∈ (1/4,c). Left-continuity
+at c forces ψn(c) ≥ 2n + 1, while c ∈ S− gives ψn(c) ≤ 2n + 1; hence ψn(c) = 2n + 1. By
+Lemma 4.3(i), ψ′ n(c) = (2n + 1)/c> 0. By definition of the derivative, there exists ε> 0 such
+that (ψn(y) −ψn(c))/(y−c) > 0 for all y ∈ (c−ε,c), whence ψn(y) < ψn(c) = 2n + 1 on
+(max(1/4,c−ε),c), contradicting minimality of c. Thus ψn(x) > 2n + 1 for all x> 0.
+The proof of ψn(x) < 2n + 2 is completely symmetric. If ψn(x1) ≥ 2n + 2 for some x1 > 0,
+then x1 > 1/4 by Lemma 4.2(iii). Letting c := inf{y∈ [1/4,x1] : ψn(y) ≥ 2n + 2} gives c> 1/4,
+ψn(c) = 2n + 2, and ψn(y) < 2n + 2 on (1/4,c). By Lemma 4.3(ii), ψ′ n(c) = −2ρn(c) < 0, so
+there exists ε> 0 such that ψn(y) > 2n + 2 on (max(1/4,c−ε),c), contradicting minimality
+of c. Hence 2n + 1 <ψn(x) < 2n + 2 for all x> 0. (The abstract first-crossing closure steps
+are machine-checked as Theorems 22–23 in AmosBound.lean.) The two-sided sandwich (13)
+follows immediately from Lemma 4.1(iii).
+For endpoint sharpness: as x→ 0+, In(x) = tn,0(x) ( 1 + x2 4(n+1) + O(x4) ) gives
+ρn(x) = x 2(n + 1)
+(
+1 − x2
+4(n + 1)(n + 2) + O(x4)
+)
+,
+8
+
+--- Page 9 ---
+10−2 10−1 100 101
+x (log scale)
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+ψn(x) − (2n + 1)
+(a) Dual ψ-barrier invariant strip (2n + 1, 2n + 2)
+Uniform zone 0 < x ≤ 1/4
+Lower barrier ψn = 2n + 1 (ψ0 n > 0)
+Upper barrier ψn = 2n + 2 (ψ0 n < 0)
+n = 0
+n = 1
+n = 2
+n = 5
+n = 10
+0 2 4 6 8 10
+x
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0Ratio value B1(2) = 1 2 L2(4) = 1 2
+(b) Two-sided Amos sandwich Ln(x) < ρn(x) < Bn(x)
+ρ0(x) = I1/I0
+ρ1(x) = I2/I1
+ρ2(x) = I3/I2
+Figure 1: (a) Shifted barrier trajectories ψn(x) − (2n + 1) ∈ (0, 1) across x ∈ [0.01, 40] for
+n∈{0, 1, 2, 5, 10}. The shaded region marks the uniform small-argument zone 0 <x≤ 1/4
+(Lemma 4.2); red and green arrows indicate the inward-pointing touch derivatives ψ′ n(c) =
+(2n + 1)/c > 0 at ψn = 2n + 1 and ψ′ n(c) = −2ρn(c) < 0 at ψn = 2n + 2 (Lemma 4.3). (b)
+Two-sided Amos sandwich Ln(x) < ρn(x) < Bn(x) for n = 0, 1, 2, with exact Pythagorean
+calibration witnesses B1(2) = 1/2 and L2(4) = 1/2 marked.
+whence ψn(x) = x ρn(x) −xρn(x) = 2(n + 1) − x2 2(n+1)(n+2) + O(x4) → 2n + 2. As x→∞, the
+classicalHankelasymptoticexpansion[11, 10.40.1]givesρn(x) = 1−n+1/2 x + n(n+1)−1/4 2x2 +O(x−3),
+whence ψn(x) = 2n + 1 + 1 2x + O(x−2) → 2n + 1 (and Bn(x) −ρn(x) = 1 4x2 + O(x−3), whereas
+ρn(x) −Ln(x) = 1 2x + O(x−2)).
+5 Self-Contained Proof of All Four Consumer Theorems
+Every part of Theorem 3.2 is an immediate algebraic consequence of the strip 2n + 1 <ψn(x) <
+2n + 2 (Theorem 3.1) and the exact three-term recurrence (8), with no further calculus required.
+Proof of Theorem 3.2. Fix n∈ N and x> 0. Recall from Proposition 2.3(iv) the exact shift
+identity
+ψn(x) = 2(n + 1) −x
+(
+ρn(x) −ρn+1(x)
+)
+.
+Part (i) (Strict Turán inequality): By Theorem 3.1, ψn(x) < 2n+2, sox(ρn(x)−ρn+1(x)) =
+2(n + 1) − ψn(x) > 0. Dividing by x > 0 gives ρn+1(x) < ρn(x), and multiplying by
+In(x)In+1(x) > 0 gives In+1(x)2 −In(x)In+2(x) > 0. (Lean: turan_inequality_of_psi_lt.)
+Part (ii) (Two-sided unit-step inequality): Combining ψn(x) < 2n + 2 with ψn(x) >
+2n+1 gives 0 <x(ρn(x)−ρn+1(x)) < 1, and dividing by x> 0 yields 0 <ρn(x)−ρn+1(x) < 1/x.
+Part (iii) (Logarithmic-derivative order-monotonicity): By (9), (log In)′(x) =
+I′ n(x)/In(x) = ρn(x) + n/x for every n ∈ N. Rearranging ρn(x) −ρn+1(x) < 1/x gives
+ρn(x) + n/x<ρn+1(x) + (n + 1)/x. (Lean: unit_step_and_logderiv_of_psi_gt.)
+Part (iv) (Weighted Turán / φ-monotonicity step): Fix m≥ 1 and x> 0, and write
+R0 := ρm−1(x), R1 := ρm(x), R2 := ρm+1(x). By the three-term recurrence (8) at orders m
+and m + 1,
+1
+R0
+= R1 + 2m x , R2 = 1 R1 − 2(m + 1) x . (20)
+9
+
+--- Page 10 ---
+10−1 100 101
+x (log scale)
+10−10
+10−8
+10−6
+10−4
+10−2
+Sandwich gap (solid: upper, dashed: lower)
+(a) Exact tightness of Ln < ρn < Bn across orders
+B0 − ρ0
+B1 − ρ1
+B5 − ρ5
+B20 − ρ20
+∝ x−2
+100 101
+x (log scale)
+10−2
+10−1
+100
+101
+102
+103
+Positive consumer margin (log scale)
+(b) Unconditional consumer margins (φ-step & log-deriv)
+φ2 − φ1
+(log I2)0 − (log I1)0
+φ3 − φ2
+(log I3)0 − (log I2)0
+φ6 − φ5
+(log I6)0 − (log I5)0
+Figure 2: (a) Tightness of the two-sided Amos sandwich across x∈ [0.05, 40] for n∈{0, 1, 5, 20}:
+solid curves show Bn(x) −ρn(x) ∼ 1 4x2 and dashed curves show ρn(x) −Ln(x) ∼ 1 2x. (b)
+Unconditional positive consumer margins φm+1(x) −φm(x) > 0 (solid) and (log Im+1)′(x) −
+(log Im)′(x) > 0 (dashed) for m∈{1, 2, 5}.
+Substituting (20) into the definition (14) of φm and φm+1 and clearing the positive denominator
+m(m + 1) gives the exact polynomial identity
+m(m + 1)
+(
+φm+1 −φm
+)
+= m
+(
+m
+R2 1 + (m + 2)
+( 1
+R1
+− 2(m + 1) x )2)
+− (m + 1)
+(
+(m− 1)
+(
+R1 + 2m x )2 + (m + 1)R2 1 )
+= 2m(m + 1)
+[(
+R1 + 1 R1 − 3 x )( 1 R1 −R1 − 2m + 1 x ) + 2m + 1 x2 ] ,
+which upon dividing by m(m + 1) > 0 yields (15). Now, by Theorem 3.1 at order m,
+ψm(x) > 2m + 1, so:
+• the second factor satisfies R−1 1 −R1 − (2m + 1)/x = (ψm(x) − (2m + 1))/x> 0;
+• dropping the negative term −xR1 from x(R−1 1 −R1) > 2m + 1 gives x/R1 > 2m + 1,
+i.e., R1 < x/(2m + 1) ≤ x/3 since m ≥ 1 (Amos smallness; Lean theorem
+amos_smallness_of_psi_gt), whence R−1 1 > 3/x and therefore the first factor
+satisfies R1 + R−1 1 − 3/x>R1 > 0;
+• the additive term (2m + 1)/x2 > 0.
+Hence every term in (15) is strictly positive, proving φm(x) <φm+1(x). (Machine-checked as
+Theorems 26–27 in AmosBound.lean.)
+Remark 5.1 (Connection to the Cauchy-product Turán proof). For integer orders, Thiruvenkat-
+achar and Nanjundiah [14] observed that In+1(x)2 −In(x)In+2(x) = ∑∞ m=0 cn,m(x/2)2n+2+2m
+has strictly positive coefficients cn,m = (2n+2m+2)! m!(n+1+m)!(n+2+m)!(2n+2+m)! > 0. Our dual ψ-barrier
+recovers I 2 n+1 >InIn+2 directly from the Riccati ODE without computing Cauchy-product bino-
+mial sums; we nonetheless cross-check the exact coefficient identity for all 0 ≤n≤ 6, 0 ≤m≤ 8
+in src/exact_verify.py.
+10
+
+--- Page 11 ---
+6 Formalization Architecture, Scope, and Exact Verification
+6.1 Standalone Zero-Mathlib Lean 4.36.0 Formalization and Scope
+To eliminate heavy toolchain fragmentation and external library drift, the v2 artifact repository
+(https://github.com/lluiseriksson/amos-bound-modified-bessel-lean-v2, release tag
+v1.0.0) provides a completely standalone zero-Mathlib Lean 4.36.0 formalization in the file
+lean/AmosBound.lean (29 theorems), audited by lean/AuditAxioms.lean. It imports only
+Lean 4.36.0 core modules (Init.Grind.Ring and Init.Grind.Ordered), compiles in under
+10 seconds with
+lean -DwarningAsError=true -o AmosBound.olean AmosBound.lean,
+and passes LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean with 0 sorry,
+0 warnings, 0 native_decide, and 0 custom axioms: three concrete/arithmetic theorems
+depend on no axioms at all, and the remaining 26 depend exclusively on the standard Lean 4
+axioms [propext, Classical.choice, Quot.sound].
+We state the formalization boundary with complete precision:
+• Machine-checked in standalone Lean 4.36.0 (29 audited theorems): All ordered-
+field algebraic laws; factorial positivity; power-series term positivity, step ratio, uniform
+geometric domination tn,k ≤tn,0qk n, leading-term identities, and exact finite partial-sum
+recurrence and upward/downward derivative identities (Theorems 1–10); generic Amos
+calibration, Riccati nullcline root and positivity below root, antitonicity equivalences for
+both Bn and Ln, and the recurrence-ψ shift identity (Theorems 11–16); explicit uniform
+zone ratio bounds (qn ≤ 1/64, qn+1 ≤ 1/128, qn+2 ≤ 1/192) and both zone inequalities
+ψn > 2n + 1 and ψn < 2n + 2 on 0 <x≤ 1/4 (Theorems 17–19); both touch derivative
+collapses ψ′ n(c) = (2n + 1)/c> 0 and ψ′ n(c) = −2ρn(c) < 0 (Theorems 20–21); abstract
+global lower and upper barrier closure theorems (Theorems 22–23); all four consumer
+theorems including the exact φ-monotonicity factorization (Theorems 24–27); and two
+kernel-reduced Pythagorean calibration witnesses at (n = 1,x = 2,B1(2) = 1/2) and
+(n = 2,x = 4,L2(4) = 1/2) (Theorems 28–29).
+• Real-analytic bridge proved in prose (Sections 2 and 4): Because AmosBound.lean
+deliberately avoids Mathlib’s real-analysis library, passing N →∞ from finite partial
+sums to the entire series In(x), instantiating the ordered field F = R with √·, compactness
+of S±⊂ [1/4,x1] yielding the first crossing c = inf S±, and deducing a left neighborhood
+sign from ψ′ n(c) ≷ 0 are proved by standard real analysis in Sections 2–4 and enter
+Theorems 18, 19, 22, and 23 of AmosBound.lean as explicit, visible hypotheses.
+• Order scope: Only integer orders n ∈ N over the power-series definition of In are
+treated here. Extension to non-integer real orders ν >−1 is addressed in our companion
+record [4]; no identification with an external special-functions library object is claimed.
+6.2 AST-Audited Zero-Float Symbolic and Rational-Interval Verification
+As an independent computational cross-check, the script src/exact_verify.py (audited
+by src/ast_zero_float_audit.py to contain zero floating-point literals, calls, or numeric
+libraries) performs two exact verification suites, both executed under pytest -W error:
+1. Exact symbolic verification (SymPy): Verifies to exact symbolic zero the Riccati
+ODE (10), both upper and lower calibration identities (16), both antitonicity factoriza-
+tions, the recurrence-ψ shift identity (11), both touch derivative collapses (Lemma 4.3),
+11
+
+--- Page 12 ---
+Table 1: Theorem-to-artifact map for the 29 standalone zero-Mathlib Lean 4.36.0 theorems in
+lean/AmosBound.lean. Every entry is audited by lean/AuditAxioms.lean with 0 sorry, 0
+warnings, 0 native_decide, and 0 custom axioms.
+Mathematical result Lean 4.36.0 theorem(s) Axiom footprint
+Factorial positivity fact_pos ∅ (none)
+Series terms & domination (Lem. 2.2(i)–(iv)) besselTerm_pos, _step, _le_geometric, standard 3
+besselTerm_zero_succ, _turan_zero standard 3
+Partial-sum recurrence & derivs (Lem. 2.2(v)–(vi)) besselTerm_recurrence_step, besselPartialSum_recurrence, standard 3
+besselPartialSum_deriv_down, _deriv_up standard 3
+Calibration & Riccati nullcline (Lem. 4.1) amos_calibration, riccatiQ_amos_root, _pos_of_lt, standard 3
+psi_gt_iff_lt_upper, psi_lt_iff_gt_lower standard 3
+Recurrence-ψ shift identity (11) psi_eq_turan_shift standard 3
+Uniform small-argument zone (Lem. 4.2) zone_q_bounds, zone_psi_gt_lower, zone_psi_lt_upper standard 3
+Dual touch collapses (Lem. 4.3) lower_touch_deriv_pos, upper_touch_deriv_neg standard 3
+Global first-crossing barrier closure lower_barrier_global, upper_barrier_global standard 3
+Four unconditional consumers (Thm. 3.2) turan_inequality_of_psi_lt, unit_step_and_logderiv_of_psi_gt, standard 3
+amos_smallness_of_psi_gt, phi_monotonicity_of_psi_gt standard 3
+Pythagorean calibration witnesses pythagorean_upper_witness_n1_x2, _lower_witness_n2_x4 ∅ (none)
+Table 2: Selected exact rational-interval certifications from the 120-point zero-float grid
+(data/verification_certificates.json), rounded to 10–12 decimals by exact integer di-
+vision. Rows (1, 2) and (2, 4) are the exact Pythagorean calibration points B1(2) = 1/2 and
+L2(4) = 1/2.
+n x ρn(x) (certified) ψn(x) (certified) ψn − (2n + 1) (2n + 2) −ψn φn+1 −φn
+0 1/4 0.124033501918 1.984576092703 0.9845760927 0.0154239073 —
+0 1 0.446389965897 1.793803757974 0.7938037580 0.2061962420 —
+0 10 0.948599825955 1.055854823688 0.0558548237 0.9441451763 —
+0 40 0.987419841336 1.012823761024 0.0128237610 0.9871762390 —
+1 1/4 0.062337872728 3.994818663309 0.9948186633 0.0051813367 128.6614915993
+1 2 0.433127426722 3.751323892688 0.7513238927 0.2486761073 2.4330817644
+2 4 0.519647675178 5.618932430952 0.6189324310 0.3810675690 1.1492445758
+5 10 0.578112484731 11.516546910564 0.5165469106 0.4834530894 0.4274328071
+20 40 0.608035039793 41.464280782167 0.4642807822 0.5357192178 0.1018026813
+the exact φ-monotonicity factorization (15), all 30 finite partial-sum recurrence and
+derivative pairs for 0 ≤ n ≤ 4, 0 ≤ N ≤ 5, and all 63 Thiruvenkatachar–Nanjundiah
+Cauchy-product Turán coefficients for 0 ≤n≤ 6, 0 ≤m≤ 8.
+2. 120-point exact rational-interval certification (fractions.Fraction): For every
+pair in the grid
+n∈{0, 1, 2, 3, 4, 5, 8, 12, 16, 20} × x∈
+{ 1
+100 , 1 10 , 1 4 , 1 2 , 1, 2, 4, 6, 10, 15, 25, 40 } ,
+we compute provably strict rational enclosures I lo m(x) <Im(x) <I hi m(x) using the positive
+partial sum plus the proven geometric remainder majorant tm,K+1/(1 −rK+1) once
+rK+1 ≤ 1/4 and tail ratio ≤ 10−24. Across all 120 grid points (and all 108 points with
+m = n≥ 1), exact rational arithmetic certifies 2n + 1 <ψlo n ≤ψhi n < 2n + 2, both squared
+radical bounds Ln <ρn <Bn, the strict Turán inequality I hi n I hi n+2 < (I lo n+1)2, the unit-
+step inequality, log-derivative monotonicity, and φhi m <φlo m+1. Representative certified
+values appear in Table 2; the grid minimum slacks are ψ0(40) − 1 ≥ 0.012823761024
+(consistent with 1 2·40 = 0.0125), 42 −ψ20(1/100) ≥ 1.08225 × 10−7 (matching (1/100)2 2·21·22 ≈
+1.08225 × 10−7), and φ2(40) −φ1(40) ≥ 0.007453133421.
+12
+
+--- Page 13 ---
+7 Reproducibility and Conclusion
+All code, Lean 4.36.0 sources, exact verification certificates, tests, figure scripts, and GitHub Ac-
+tions CI workflows are archived under the MIT license in our public repository https://github.
+com/lluiseriksson/amos-bound-modified-bessel-lean-v2 (release tag v1.0.0) and per-
+manently deposited at https://airr.science/papers/ARR-2026-17K7KRR6NH9ZVAEJ/.
+From a clean clone at tag v1.0.0 with Lean 4.36.0 and Python 3.12 (sympy, pytest), every
+formal and exact computational claim reproduces via:
+cd lean && lean -DwarningAsError=true -o AmosBound.olean AmosBound.lean \
+&& LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+cd .. && python3 src/ast_zero_float_audit.py && python3 src/exact_verify.py && pytest -W error -v
+In summary, the dual ψ-barrier unifies Amos’s upper and lower bounds, the strict Turán
+inequality, the two-sided unit-step inequality, log-derivative monotonicity, and the weighted
+Turán φ-monotonicity step into one derivative-free strip invariant 2n + 1 <ψn(x) < 2n + 2,
+fully proved from the power series and audited in standalone zero-Mathlib Lean 4.36.0 and
+zero-float rational arithmetic.
+A Verbatim Lean 4.36.0 Theorem Signatures
+For direct inspection from the canonical PDF alone, we print verbatim the key theorem signa-
+tures from lean/AmosBound.lean (in namespace AmosBound, parameterized over any linearly
+ordered field [Field F] [LE F] [LT F] [Std.IsLinearOrder F] [Std.LawfulOrderLT F]
+[OrderedRing F] from Lean 4.36.0 core Init.Grind):
+theorem besselTerm_le_geometric (n : Nat) {x : F} (hx : 0 < x) :
+∀k : Nat, besselTerm n k x ≤besselTerm n 0 x * (besselQ n x) ^ k
+theorem besselPartialSum_recurrence (n : Nat) {x : F} (hx : 0 < x) :
+∀N : Nat, besselPartialSum n (N + 1) x - besselPartialSum (n + 2) N x =
+(2 * nc (n + 1) / x) * besselPartialSum (n + 1) (N + 1) x
+theorem besselPartialSum_deriv_down (n : Nat) {x : F} (hx : 0 < x) :
+∀N : Nat, besselPartialDeriv (n + 1) N x =
+besselPartialSum n N x - (nc (n + 1) / x) * besselPartialSum (n + 1) N x
+theorem besselPartialSum_deriv_up (n : Nat) {x : F} (hx : 0 < x) :
+∀N : Nat, besselPartialDeriv n (N + 1) x =
+besselPartialSum (n + 1) N x + (nc n / x) * besselPartialSum n (N + 1) x
+theorem amos_calibration {a x s : F} (ha : 0 < a) (hx : 0 < x) (hs : 0 < s)
+(hsq : s ^ 2 = a ^ 2 + x ^ 2) :
+let B := amosFrac a x s; 0 < B ∧B = (s - a) / x ∧B−1 - B = 2 * a / x
+theorem psi_gt_iff_lt_upper (n : Nat) {x r B : F} (hx : 0 < x) (hr : 0 < r) (hB : 0 < B)
+(hcal : B−1 - B = (2 * nc n + 1) / x) :
+2 * nc n + 1 < besselPsi x r ↔r < B
+theorem psi_lt_iff_gt_lower (n : Nat) {x r L : F} (hx : 0 < x) (hr : 0 < r) (hL : 0 < L)
+(hcal : L−1 - L = (2 * nc n + 2) / x) :
+besselPsi x r < 2 * nc n + 2 ↔L < r
+theorem zone_psi_gt_lower (n : Nat) {x I0 I1 : F}
+(hx : 0 < x) (hzone : x ≤1 / 4) (hI0 : 0 < I0) (hI1 : 0 < I1)
+(hub : (1 - besselQ (n + 1) x) * I1 ≤besselTerm (n + 1) 0 x)
+(hlb : besselTerm n 0 x < I0) :
+2 * nc n + 1 < besselPsi x (I1 / I0)
+theorem zone_psi_lt_upper (n : Nat) {x I0 I1 I2 : F}
+(hx : 0 < x) (hzone : x ≤1 / 4) (hI0 : 0 < I0) (hI1 : 0 < I1) (hI2 : 0 < I2)
+(hub0 : (1 - besselQ n x) * I0 ≤besselTerm n 0 x)
+(hub2 : (1 - besselQ (n + 2) x) * I2 ≤besselTerm (n + 2) 0 x)
+(hlb1 : besselTerm (n + 1) 0 x < I1)
+13
+
+--- Page 14 ---
+(hrec : I0 - I2 = (2 * nc (n + 1) / x) * I1) :
+I0 * I2 < I1 ^ 2 ∧besselPsi x (I1 / I0) < 2 * nc n + 2
+theorem lower_touch_deriv_pos (n : Nat) {c r r’ psi’ : F}
+(hc : 0 < c) (hr : 0 < r) (hric : r’ = riccatiQ n c r)
+(hpsi’ : psi’ = (r−1 - r) - c * (r−1 ^ 2 + 1) * r’)
+(htouch : besselPsi c r = 2 * nc n + 1) :
+r’ = 0 ∧psi’ = (2 * nc n + 1) / c ∧0 < psi’
+theorem upper_touch_deriv_neg (n : Nat) {c r r’ psi’ : F}
+(hc : 0 < c) (hr : 0 < r) (hric : r’ = riccatiQ n c r)
+(hpsi’ : psi’ = (r−1 - r) - c * (r−1 ^ 2 + 1) * r’)
+(htouch : besselPsi c r = 2 * nc n + 2) :
+r’ = r / c ∧psi’ = -(2 * r) ∧psi’ < 0
+theorem phi_monotonicity_of_psi_gt (m : Nat) (hm : 1 ≤m) {x R0 R1 R2 : F}
+(hx : 0 < x) (hR0 : 0 < R0) (hR1 : 0 < R1)
+(hrec0 : R0−1 = R1 + 2 * nc m / x)
+(hrec2 : R2 = R1−1 - 2 * nc (m + 1) / x)
+(hpsi : 2 * nc m + 1 < besselPsi x R1) :
+phiFunc (m + 1) R1 R2 - phiFunc m R0 R1 =
+2 * ((R1 + R1−1 - 3 / x) * (R1−1 - R1 - (2 * nc m + 1) / x) +
+(2 * nc m + 1) / x ^ 2) ∧
+phiFunc m R0 R1 < phiFunc (m + 1) R1 R2
+References
+[1] Donald E. Amos. Computation of modified Bessel functions and their ratios. Mathematics
+of Computation, 28(125):239–251, 1974.
+[2] Árpád Baricz. Bounds for modified Bessel functions of the first and second kinds. Pro-
+ceedings of the Edinburgh Mathematical Society, 53(3):575–599, 2010.
+[3] Leonardo de Moura and Sebastian Ullrich. The Lean 4 theorem prover and programming
+language. InAutomated Deduction – CADE 28, volume 12699 ofLecture Notes in Computer
+Science, pages 625–635. Springer, 2021.
+[4] Lluis Eriksson. A machine-checked proof of an Amos-type bound for modified Bessel
+ratios at real order. AIRR.SCIENCE record ARR-2026-3AJ7W5BS3N9VR8KM, https:
+//airr.science/papers/ARR-2026-3AJ7W5BS3N9VR8KM/, 2026.
+[5] Lluis Eriksson. One Amos bound, three consumer sites: Machine-checked Bessel-ratio calcu-
+lus for lattice gauge expansions. AIRR.SCIENCE record ARR-2026-6DP8SDRZ678H9AY9,
+https://airr.science/papers/ARR-2026-6DP8SDRZ678H9AY9/, 2026.
+[6] Lluis Eriksson. Ratio monotonicity for a killed von Mises bridge: Exact bridge
+structure, certified negative results, a single-Bessel reduction, and a two-scale
+closure map for a surface expansion in two-dimensional lattice gauge theory.
+AIRR.SCIENCE record ARR-2026-1FPFA1TSMY9M3T9S, https://airr.science/
+papers/ARR-2026-1FPFA1TSMY9M3T9S/, 2026.
+[7] Lluis Eriksson. Recurrence–Amos proof of the unit-step order-monotonicity of
+(log iν)′, with a Feynman–Hellmann application to two-dimensional lattice gauge theory.
+AIRR.SCIENCE record ARR-2026-5PXDYNR2ER89HTQG, https://airr.science/
+papers/ARR-2026-5PXDYNR2ER89HTQG/, 2026.
+[8] Lluis Eriksson. A weighted Turán-type monotonicity lemma for modified
+Bessel functions via the calibrated Amos bound, with an application to
+the ordering of a surface expansion in two-dimensional lattice gauge theory.
+14
+
+--- Page 15 ---
+AIRR.SCIENCE record ARR-2026-72G1SSCNNG8YDVC2, https://airr.science/
+papers/ARR-2026-72G1SSCNNG8YDVC2/, 2026.
+[9] Kurt Hornik and Bettina Grün. Amos-type bounds for modified Bessel function ratios.
+Journal of Mathematical Analysis and Applications, 408(1):91–101, 2013.
+[10] Kurt Hornik and Bettina Grün. Generalized Amos-type bounds for modified Bessel
+function ratios. Mathematical Inequalities & Applications, 27(4):775–787, 2024.
+[11] F. W. J. Olver, A. B. Olde Daalhuis, D. W. Lozier, B. I. Schneider, R. F. Boisvert, C. W.
+Clark, B. R. Miller, B. V. Saunders, H. S. Cohl, and M. A. McClain. NIST Digital Library
+of Mathematical Functions. https://dlmf.nist.gov/, 2024.
+[12] Diego Ruiz-Antolín and Javier Segura. A new type of sharp bounds for ratios of modified
+Bessel functions. Journal of Mathematical Analysis and Applications, 443(2):1232–1246,
+2016.
+[13] Javier Segura. Bounds for ratios of modified Bessel functions and associated Turán-type
+inequalities. Journal of Mathematical Analysis and Applications, 374(2):516–528, 2011.
+[14] V. R. Thiruvenkatachar and T. S. Nanjundiah. Inequalities concerning Bessel functions
+and orthogonal polynomials. Proceedings of the Indian Academy of Sciences, Section A,
+33(6):373–384, 1951.
+15

@@ -1,0 +1,31 @@
+import AmosBound
+
+#print axioms AmosBound.fact_pos
+#print axioms AmosBound.besselTerm_pos
+#print axioms AmosBound.besselTerm_step
+#print axioms AmosBound.besselTerm_le_geometric
+#print axioms AmosBound.besselTerm_zero_succ
+#print axioms AmosBound.besselTerm_turan_zero
+#print axioms AmosBound.besselTerm_recurrence_step
+#print axioms AmosBound.besselPartialSum_recurrence
+#print axioms AmosBound.besselPartialSum_deriv_down
+#print axioms AmosBound.besselPartialSum_deriv_up
+#print axioms AmosBound.amos_calibration
+#print axioms AmosBound.riccatiQ_amos_root
+#print axioms AmosBound.riccatiQ_pos_of_lt
+#print axioms AmosBound.psi_gt_iff_lt_upper
+#print axioms AmosBound.psi_lt_iff_gt_lower
+#print axioms AmosBound.psi_eq_turan_shift
+#print axioms AmosBound.zone_q_bounds
+#print axioms AmosBound.zone_psi_gt_lower
+#print axioms AmosBound.zone_psi_lt_upper
+#print axioms AmosBound.lower_touch_deriv_pos
+#print axioms AmosBound.upper_touch_deriv_neg
+#print axioms AmosBound.lower_barrier_global
+#print axioms AmosBound.upper_barrier_global
+#print axioms AmosBound.turan_inequality_of_psi_lt
+#print axioms AmosBound.unit_step_and_logderiv_of_psi_gt
+#print axioms AmosBound.amos_smallness_of_psi_gt
+#print axioms AmosBound.phi_monotonicity_of_psi_gt
+#print axioms AmosBound.pythagorean_upper_witness_n1_x2
+#print axioms AmosBound.pythagorean_lower_witness_n2_x4

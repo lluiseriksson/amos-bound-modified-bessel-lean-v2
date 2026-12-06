@@ -1,0 +1,160 @@
+{
+  "status": "PASS",
+  "zero_float_exact": true,
+  "symbolic_identities": {
+    "riccati_ode": "verified_exact_zero",
+    "upper_and_lower_calibrations": "verified_exact_zero",
+    "antitonicity_factorizations": "verified_exact_zero",
+    "recurrence_psi_shift": "verified_exact_zero",
+    "dual_touch_derivative_collapses": "verified_exact_zero",
+    "phi_monotonicity_factorization": "verified_exact_zero",
+    "partial_sum_recurrence_and_derivatives": "verified_30_pairs_exact_zero",
+    "turan_cauchy_product_coefficients": "verified_63_pairs_strictly_positive"
+  },
+  "rational_grid_certification": {
+    "grid_points": 120,
+    "orders": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      12,
+      16,
+      20
+    ],
+    "xs": [
+      "1/100",
+      "1/10",
+      "1/4",
+      "1/2",
+      "1",
+      "2",
+      "4",
+      "6",
+      "10",
+      "15",
+      "25",
+      "40"
+    ],
+    "phi_points_certified": 108,
+    "min_psi_minus_2n1": {
+      "n": 0,
+      "x": "40",
+      "value_dec": "0.012823761024"
+    },
+    "min_2n2_minus_psi": {
+      "n": 20,
+      "x": "1/100",
+      "value_dec": "0.000000108225"
+    },
+    "min_phi_gap": {
+      "m": 1,
+      "x": "40",
+      "value_dec": "0.007453133421"
+    },
+    "highlighted_rows": [
+      {
+        "n": 0,
+        "x": "1/4",
+        "rho_lo": "0.124033501918",
+        "rho_hi": "0.124033501918",
+        "psi_lo": "1.984576092703",
+        "psi_hi": "1.984576092703",
+        "psi_minus_2n1": "0.9845760927",
+        "2n2_minus_psi": "0.0154239073",
+        "phi_gap_lo": null
+      },
+      {
+        "n": 0,
+        "x": "1",
+        "rho_lo": "0.446389965897",
+        "rho_hi": "0.446389965897",
+        "psi_lo": "1.793803757974",
+        "psi_hi": "1.793803757974",
+        "psi_minus_2n1": "0.7938037580",
+        "2n2_minus_psi": "0.2061962420",
+        "phi_gap_lo": null
+      },
+      {
+        "n": 0,
+        "x": "10",
+        "rho_lo": "0.948599825955",
+        "rho_hi": "0.948599825955",
+        "psi_lo": "1.055854823688",
+        "psi_hi": "1.055854823688",
+        "psi_minus_2n1": "0.0558548237",
+        "2n2_minus_psi": "0.9441451763",
+        "phi_gap_lo": null
+      },
+      {
+        "n": 0,
+        "x": "40",
+        "rho_lo": "0.987419841336",
+        "rho_hi": "0.987419841336",
+        "psi_lo": "1.012823761024",
+        "psi_hi": "1.012823761024",
+        "psi_minus_2n1": "0.0128237610",
+        "2n2_minus_psi": "0.9871762390",
+        "phi_gap_lo": null
+      },
+      {
+        "n": 1,
+        "x": "1/4",
+        "rho_lo": "0.062337872728",
+        "rho_hi": "0.062337872728",
+        "psi_lo": "3.994818663309",
+        "psi_hi": "3.994818663309",
+        "psi_minus_2n1": "0.9948186633",
+        "2n2_minus_psi": "0.0051813367",
+        "phi_gap_lo": "128.6614915993"
+      },
+      {
+        "n": 1,
+        "x": "2",
+        "rho_lo": "0.433127426722",
+        "rho_hi": "0.433127426722",
+        "psi_lo": "3.751323892688",
+        "psi_hi": "3.751323892688",
+        "psi_minus_2n1": "0.7513238927",
+        "2n2_minus_psi": "0.2486761073",
+        "phi_gap_lo": "2.4330817644"
+      },
+      {
+        "n": 2,
+        "x": "4",
+        "rho_lo": "0.519647675178",
+        "rho_hi": "0.519647675178",
+        "psi_lo": "5.618932430952",
+        "psi_hi": "5.618932430952",
+        "psi_minus_2n1": "0.6189324310",
+        "2n2_minus_psi": "0.3810675690",
+        "phi_gap_lo": "1.1492445758"
+      },
+      {
+        "n": 5,
+        "x": "10",
+        "rho_lo": "0.578112484731",
+        "rho_hi": "0.578112484731",
+        "psi_lo": "11.516546910564",
+        "psi_hi": "11.516546910564",
+        "psi_minus_2n1": "0.5165469106",
+        "2n2_minus_psi": "0.4834530894",
+        "phi_gap_lo": "0.4274328071"
+      },
+      {
+        "n": 20,
+        "x": "40",
+        "rho_lo": "0.608035039793",
+        "rho_hi": "0.608035039793",
+        "psi_lo": "41.464280782167",
+        "psi_hi": "41.464280782167",
+        "psi_minus_2n1": "0.4642807822",
+        "2n2_minus_psi": "0.5357192178",
+        "phi_gap_lo": "0.1018026813"
+      }
+    ]
+  }
+}
